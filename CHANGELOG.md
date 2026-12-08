@@ -1,4 +1,18 @@
-# Release Notes for MCP - All in one
+# Release Notes for Found MCP Tools
+
+## 2.0.0 - 2026-12-08
+
+Forked from rewi.sh/craft-mcp as Found MCP Tools (`foundbrand/craft-mcp-tools`, handle `found-mcp-tools`).
+
+### Changed
+- Tools, prompts, and resources now register on Craft’s built-in MCP server (Craft 5.12.1+) instead of a server of their own.
+- Tool and prompt names are prefixed `found_`; resource URIs use `found://`.
+- Access levels come from Craft: read-only tools need Read only, writes need Read and write, and full-scope tools use `#[RequiresAdmin]`.
+- The plugin no longer requires `mcp/sdk` directly; Craft provides it.
+
+### Removed
+- The plugin’s own HTTP endpoint, OAuth server, tokens, sessions, IP allowlist, server card, client config installers, and `bin/mcp-server`. Use Craft’s Settings → MCP and `php craft mcp/serve` instead.
+- `found_reload_mcp`.
 
 ## 1.2.3 - 2026-11-11
 
