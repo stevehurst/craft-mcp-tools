@@ -1,6 +1,6 @@
 <?php
 
-namespace rewish\craft\mcp\http\fetch;
+namespace foundbrand\mcptools\http\fetch;
 
 /**
  * A response body as it arrives, kept to one byte past the cap: enough to

@@ -1,12 +1,12 @@
 <?php
 
-namespace rewish\craft\mcp\tests;
+namespace foundbrand\mcptools\tests;
 
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
-use rewish\craft\mcp\http\fetch\FetchRefused;
-use rewish\craft\mcp\http\fetch\SafeFetch;
-use rewish\craft\mcp\http\fetch\TransportResponse;
+use foundbrand\mcptools\http\fetch\FetchRefused;
+use foundbrand\mcptools\http\fetch\SafeFetch;
+use foundbrand\mcptools\http\fetch\TransportResponse;
 
 /**
  * @coversNothing

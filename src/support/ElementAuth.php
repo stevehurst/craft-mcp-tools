@@ -1,6 +1,6 @@
 <?php
 
-namespace rewish\craft\mcp\support;
+namespace foundbrand\mcptools\support;
 
 use craft\base\ElementInterface;
 use craft\elements\User;
@@ -48,19 +48,13 @@ final class ElementAuth
         $label = $element->title ?: (string) ($element->id ?? 'new');
 
         throw new ToolCallException(
-            "This token’s user “{$user->username}” cannot {$action} “{$label}”."
-            .' Ask an admin to widen that user’s volume permissions, or mint a token for a user who has them.'
+            "The MCP user “{$user->username}” cannot {$action} “{$label}”."
+            .' Ask an admin to widen that user’s permissions.'
         );
     }
 
     private static function user(): ?User
     {
-        if (CallContext::$userId === null) {
-            return null;
-        }
-
-        $user = \Craft::$app->getUsers()->getUserById(CallContext::$userId);
-
-        return $user instanceof User ? $user : null;
+        return CallContext::user();
     }
 }

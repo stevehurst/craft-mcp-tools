@@ -1,6 +1,6 @@
 <?php
 
-namespace rewish\craft\mcp\elements;
+namespace foundbrand\mcptools\elements;
 
 use craft\base\ElementInterface;
 use craft\base\FieldInterface;
@@ -12,8 +12,8 @@ use craft\elements\Tag;
 use craft\elements\User;
 use craft\fields\BaseRelationField;
 use craft\fields\Matrix;
-use rewish\craft\mcp\events\FieldTranslatorsEvent;
-use rewish\craft\mcp\Mcp;
+use foundbrand\mcptools\events\FieldTranslatorsEvent;
+use foundbrand\mcptools\McpTools;
 
 final class EntryReader
 {
@@ -200,10 +200,10 @@ final class EntryReader
             return $this->translators;
         }
 
-        $plugin = Mcp::getInstance();
+        $plugin = McpTools::getInstance();
         $event = new FieldTranslatorsEvent();
-        if ($plugin !== null && $plugin->hasEventHandlers(Mcp::EVENT_REGISTER_FIELD_TRANSLATORS)) {
-            $plugin->trigger(Mcp::EVENT_REGISTER_FIELD_TRANSLATORS, $event);
+        if ($plugin !== null && $plugin->hasEventHandlers(McpTools::EVENT_REGISTER_FIELD_TRANSLATORS)) {
+            $plugin->trigger(McpTools::EVENT_REGISTER_FIELD_TRANSLATORS, $event);
         }
 
         $this->translators = $event->translators;

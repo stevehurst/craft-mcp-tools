@@ -1,6 +1,6 @@
 <?php
 
-namespace rewish\craft\mcp\http\fetch;
+namespace foundbrand\mcptools\http\fetch;
 
 /**
  * Every IPv4 and IPv6 address a host name answers with, for SafeFetch to vet.

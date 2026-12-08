@@ -1,11 +1,11 @@
 <?php
 
-namespace rewish\craft\mcp\tests;
+namespace foundbrand\mcptools\tests;
 
 use Mcp\Exception\ToolCallException;
 use PHPUnit\Framework\TestCase;
-use rewish\craft\mcp\support\UserWriteRules;
-use rewish\craft\mcp\tools\ContentTools;
+use foundbrand\mcptools\support\UserWriteRules;
+use foundbrand\mcptools\tools\ContentTools;
 
 /**
  * @coversNothing

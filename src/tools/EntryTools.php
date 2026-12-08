@@ -1,6 +1,6 @@
 <?php
 
-namespace rewish\craft\mcp\tools;
+namespace foundbrand\mcptools\tools;
 
 use craft\elements\db\EntryQuery;
 use craft\elements\Entry;
@@ -10,13 +10,13 @@ use Mcp\Capability\Attribute\McpTool;
 use Mcp\Capability\Attribute\Schema;
 use Mcp\Exception\ToolCallException;
 use Mcp\Schema\ToolAnnotations;
-use rewish\craft\mcp\attributes\ToolMeta;
-use rewish\craft\mcp\elements\EntryReader;
-use rewish\craft\mcp\elements\EntryWriter;
-use rewish\craft\mcp\Mcp;
-use rewish\craft\mcp\services\Activity;
-use rewish\craft\mcp\support\CallContext;
-use rewish\craft\mcp\support\Page;
+use foundbrand\mcptools\attributes\ToolMeta;
+use foundbrand\mcptools\elements\EntryReader;
+use foundbrand\mcptools\elements\EntryWriter;
+use foundbrand\mcptools\McpTools;
+use foundbrand\mcptools\services\Activity;
+use foundbrand\mcptools\support\CallContext;
+use foundbrand\mcptools\support\Page;
 
 final class EntryTools
 {
@@ -25,7 +25,7 @@ final class EntryTools
         private readonly EntryWriter $writer = new EntryWriter(),
     ) {}
 
-    #[McpTool(name: 'list_entries', description: 'List entries. Relations come back as natural keys. Filter by section, type, status, site, search, slug, or author username. Omit status (or pass "any") to include every status (same as the control panel Entries index); pass status: "live" for live only.', annotations: new ToolAnnotations(readOnlyHint: true, idempotentHint: true))]
+    #[McpTool(name: 'found_list_entries', description: 'List entries. Relations come back as natural keys. Filter by section, type, status, site, search, slug, or author username. Omit status (or pass "any") to include every status (same as the control panel Entries index); pass status: "live" for live only.', annotations: new ToolAnnotations(readOnlyHint: true, idempotentHint: true))]
     #[ToolMeta(category: 'content')]
     public function listEntries(
         ?string $section = null,
@@ -39,8 +39,7 @@ final class EntryTools
         int $limit = 25,
         int $offset = 0,
     ): array {
-        return Activity::run('list_entries', function () use ($section, $type, $status, $site, $search, $slug, $author, $limit, $offset) {
-            $this->guardSection($section);
+        return Activity::run('found_list_entries', function () use ($section, $type, $status, $site, $search, $slug, $author, $limit, $offset) {
             $limit = Page::limit($limit);
             $offset = Page::offset($offset);
             $query = $this->query($section, $type, $status, $site, $search, $slug, $author);
@@ -51,7 +50,7 @@ final class EntryTools
         });
     }
 
-    #[McpTool(name: 'count_entries', description: 'Count entries with the same filters as list_entries. Optional groupBy: status, section, type, or site. Omit status (or pass "any") to count every status.', annotations: new ToolAnnotations(readOnlyHint: true, idempotentHint: true))]
+    #[McpTool(name: 'found_count_entries', description: 'Count entries with the same filters as found_list_entries. Optional groupBy: status, section, type, or site. Omit status (or pass "any") to count every status.', annotations: new ToolAnnotations(readOnlyHint: true, idempotentHint: true))]
     #[ToolMeta(category: 'content')]
     public function countEntries(
         ?string $section = null,
@@ -62,8 +61,7 @@ final class EntryTools
         ?string $search = null,
         ?string $groupBy = null,
     ): array {
-        return Activity::run('count_entries', function () use ($section, $type, $status, $site, $search, $groupBy) {
-            $this->guardSection($section);
+        return Activity::run('found_count_entries', function () use ($section, $type, $status, $site, $search, $groupBy) {
             $query = $this->query($section, $type, $status, $site, $search, null, null);
             if ($groupBy === null || $groupBy === '') {
                 return ['total' => (int) $query->count()];
@@ -88,23 +86,22 @@ final class EntryTools
         });
     }
 
-    #[McpTool(name: 'get_entry', description: 'Get one entry by id or by section + slug, in the same field shape create_entry and update_entry accept.', annotations: new ToolAnnotations(readOnlyHint: true, idempotentHint: true))]
+    #[McpTool(name: 'found_get_entry', description: 'Get one entry by id or by section + slug, in the same field shape found_create_entry and found_update_entry accept.', annotations: new ToolAnnotations(readOnlyHint: true, idempotentHint: true))]
     #[ToolMeta(category: 'content')]
     public function getEntry(?int $id = null, ?string $section = null, ?string $slug = null, ?string $site = null): array
     {
-        return Activity::run('get_entry', function () use ($id, $section, $slug, $site) {
+        return Activity::run('found_get_entry', function () use ($id, $section, $slug, $site) {
             $entry = $this->one($id, $section, $slug, $site);
 
             return ['found' => true, 'entry' => $this->reader->summarize($entry)];
         });
     }
 
-    #[McpTool(name: 'describe_entry_schema', description: 'Describe a section entry type: each field handle, kind, and the input shape create_entry expects.', annotations: new ToolAnnotations(readOnlyHint: true, idempotentHint: true))]
+    #[McpTool(name: 'found_describe_entry_schema', description: 'Describe a section entry type: each field handle, kind, and the input shape found_create_entry expects.', annotations: new ToolAnnotations(readOnlyHint: true, idempotentHint: true))]
     #[ToolMeta(category: 'schema')]
     public function describeEntrySchema(string $section, ?string $type = null): array
     {
-        return Activity::run('describe_entry_schema', function () use ($section, $type) {
-            $this->guardSection($section);
+        return Activity::run('found_describe_entry_schema', function () use ($section, $type) {
             $model = \Craft::$app->getEntries()->getSectionByHandle($section);
             if (!$model instanceof Section) {
                 throw new ToolCallException("Unknown section {$section}.");
@@ -138,18 +135,17 @@ final class EntryTools
             return [
                 'section' => $model->handle,
                 'entryTypes' => $types,
-                'writeMode' => Mcp::settings()->entryWriteMode,
-                'notes' => 'Relations accept an id or a natural key such as {section, slug}, {volume, filename}, {group, slug}, or {username}. Matrix blocks are edited with create_nested_entry and move_nested_entry.',
+                'writeMode' => McpTools::settings()->entryWriteMode,
+                'notes' => 'Relations accept an id or a natural key such as {section, slug}, {volume, filename}, {group, slug}, or {username}. Matrix blocks are edited with found_create_nested_entry and found_move_nested_entry.',
             ];
         });
     }
 
-    #[McpTool(name: 'list_drafts', description: 'List unpublished drafts, newest first, with control panel links.', annotations: new ToolAnnotations(readOnlyHint: true, idempotentHint: true))]
+    #[McpTool(name: 'found_list_drafts', description: 'List unpublished drafts, newest first, with control panel links.', annotations: new ToolAnnotations(readOnlyHint: true, idempotentHint: true))]
     #[ToolMeta(category: 'content')]
     public function listDrafts(?string $section = null, int $limit = 25): array
     {
-        return Activity::run('list_drafts', function () use ($section, $limit) {
-            $this->guardSection($section);
+        return Activity::run('found_list_drafts', function () use ($section, $limit) {
             $query = Entry::find()->drafts()->status(null)->orderBy(['dateUpdated' => \SORT_DESC]);
             if ($section) {
                 $query->section($section);
@@ -162,11 +158,11 @@ final class EntryTools
         });
     }
 
-    #[McpTool(name: 'list_revisions', description: 'List saved revisions for an entry, newest first.', annotations: new ToolAnnotations(readOnlyHint: true, idempotentHint: true))]
+    #[McpTool(name: 'found_list_revisions', description: 'List saved revisions for an entry, newest first.', annotations: new ToolAnnotations(readOnlyHint: true, idempotentHint: true))]
     #[ToolMeta(category: 'content')]
     public function listRevisions(int $id, int $limit = 20): array
     {
-        return Activity::run('list_revisions', function () use ($id, $limit) {
+        return Activity::run('found_list_revisions', function () use ($id, $limit) {
             $entry = $this->one($id, null, null, null);
             $canonicalId = $entry->getCanonicalId();
             $query = Entry::find()->revisionOf($canonicalId)->status(null)->orderBy(['dateCreated' => \SORT_DESC]);
@@ -189,11 +185,11 @@ final class EntryTools
         });
     }
 
-    #[McpTool(name: 'create_entry', description: 'Create an entry. Saves a reviewable draft unless entry write mode is live. Pass section, optional type, title, slug, site, and fields.', annotations: new ToolAnnotations(destructiveHint: true))]
-    #[ToolMeta(category: 'content', minScope: 'content', dangerous: true)]
+    #[McpTool(name: 'found_create_entry', description: 'Create an entry. Saves a reviewable draft unless entry write mode is live. Pass section, optional type, title, slug, site, and fields.', annotations: new ToolAnnotations(destructiveHint: true))]
+    #[ToolMeta(category: 'content', dangerous: true)]
     public function createEntry(string $section, ?string $type = null, ?string $title = null, ?string $slug = null, ?string $site = null, #[Schema(type: 'object', additionalProperties: true)] ?array $fields = null, ?bool $draft = null): array
     {
-        return Activity::run('create_entry', fn () => $this->writer->create([
+        return Activity::run('found_create_entry', fn () => $this->writer->create([
             'section' => $section,
             'type' => $type,
             'title' => $title,
@@ -204,11 +200,11 @@ final class EntryTools
         ]));
     }
 
-    #[McpTool(name: 'update_entry', description: 'Update an entry by id. A live entry is edited on a new draft unless write mode is live. Pass expectedDateUpdated to refuse a stale write.', annotations: new ToolAnnotations(destructiveHint: true))]
-    #[ToolMeta(category: 'content', minScope: 'content', dangerous: true)]
+    #[McpTool(name: 'found_update_entry', description: 'Update an entry by id. A live entry is edited on a new draft unless write mode is live. Pass expectedDateUpdated to refuse a stale write.', annotations: new ToolAnnotations(destructiveHint: true))]
+    #[ToolMeta(category: 'content', dangerous: true)]
     public function updateEntry(int $id, ?string $title = null, ?string $slug = null, ?string $site = null, #[Schema(type: 'object', additionalProperties: true)] ?array $fields = null, ?string $expectedDateUpdated = null): array
     {
-        return Activity::run('update_entry', fn () => $this->writer->update([
+        return Activity::run('found_update_entry', fn () => $this->writer->update([
             'id' => $id,
             'title' => $title,
             'slug' => $slug,
@@ -218,49 +214,49 @@ final class EntryTools
         ]));
     }
 
-    #[McpTool(name: 'publish_entry', description: 'Apply a draft to its canonical entry, or enable a disabled entry.', annotations: new ToolAnnotations(destructiveHint: true))]
-    #[ToolMeta(category: 'content', minScope: 'content', dangerous: true)]
+    #[McpTool(name: 'found_publish_entry', description: 'Apply a draft to its canonical entry, or enable a disabled entry.', annotations: new ToolAnnotations(destructiveHint: true))]
+    #[ToolMeta(category: 'content', dangerous: true)]
     public function publishEntry(int $id, ?string $site = null): array
     {
-        return Activity::run('publish_entry', fn () => $this->writer->publish($id, $site));
+        return Activity::run('found_publish_entry', fn () => $this->writer->publish($id, $site));
     }
 
-    #[McpTool(name: 'delete_entry', description: 'Move an entry to the trash. It can be restored from the control panel.', annotations: new ToolAnnotations(destructiveHint: true))]
-    #[ToolMeta(category: 'content', minScope: 'content', dangerous: true)]
+    #[McpTool(name: 'found_delete_entry', description: 'Move an entry to the trash. It can be restored from the control panel.', annotations: new ToolAnnotations(destructiveHint: true))]
+    #[ToolMeta(category: 'content', dangerous: true)]
     public function deleteEntry(int $id, ?string $site = null): array
     {
-        return Activity::run('delete_entry', fn () => $this->writer->delete($id, $site));
+        return Activity::run('found_delete_entry', fn () => $this->writer->delete($id, $site));
     }
 
-    #[McpTool(name: 'duplicate_entry', description: 'Duplicate an entry as an unpublished draft you can review before publishing.', annotations: new ToolAnnotations(destructiveHint: true))]
-    #[ToolMeta(category: 'content', minScope: 'content', dangerous: true)]
+    #[McpTool(name: 'found_duplicate_entry', description: 'Duplicate an entry as an unpublished draft you can review before publishing.', annotations: new ToolAnnotations(destructiveHint: true))]
+    #[ToolMeta(category: 'content', dangerous: true)]
     public function duplicateEntry(int $id, ?string $site = null, ?string $title = null, #[Schema(type: 'object', additionalProperties: true)] ?array $fields = null): array
     {
-        return Activity::run('duplicate_entry', fn () => $this->writer->duplicate($id, $site, array_filter([
+        return Activity::run('found_duplicate_entry', fn () => $this->writer->duplicate($id, $site, array_filter([
             'title' => $title,
             'fields' => $fields,
         ], static fn ($value) => $value !== null)));
     }
 
-    #[McpTool(name: 'copy_entry_to_site', description: 'Copy an entry’s field values onto another site as a draft. This does not machine-translate.', annotations: new ToolAnnotations(destructiveHint: true))]
-    #[ToolMeta(category: 'content', minScope: 'content', dangerous: true)]
+    #[McpTool(name: 'found_copy_entry_to_site', description: 'Copy an entry’s field values onto another site as a draft. This does not machine-translate.', annotations: new ToolAnnotations(destructiveHint: true))]
+    #[ToolMeta(category: 'content', dangerous: true)]
     public function copyEntryToSite(int $id, string $site): array
     {
-        return Activity::run('copy_entry_to_site', fn () => $this->writer->copyToSite($id, $site));
+        return Activity::run('found_copy_entry_to_site', fn () => $this->writer->copyToSite($id, $site));
     }
 
-    #[McpTool(name: 'create_nested_entry', description: 'Add one Matrix block to an entry field. The owner is drafted first when write mode is draft.', annotations: new ToolAnnotations(destructiveHint: true))]
-    #[ToolMeta(category: 'content', minScope: 'content', dangerous: true)]
+    #[McpTool(name: 'found_create_nested_entry', description: 'Add one Matrix block to an entry field. The owner is drafted first when write mode is draft.', annotations: new ToolAnnotations(destructiveHint: true))]
+    #[ToolMeta(category: 'content', dangerous: true)]
     public function createNestedEntry(int $ownerId, string $field, string $type, #[Schema(type: 'object', additionalProperties: true)] ?array $fields = null, ?string $site = null): array
     {
-        return Activity::run('create_nested_entry', fn () => $this->writer->addNested($ownerId, $field, $type, $fields ?? [], $site));
+        return Activity::run('found_create_nested_entry', fn () => $this->writer->addNested($ownerId, $field, $type, $fields ?? [], $site));
     }
 
-    #[McpTool(name: 'move_nested_entry', description: 'Move one Matrix block to a 1-based sort position.', annotations: new ToolAnnotations(destructiveHint: true))]
-    #[ToolMeta(category: 'content', minScope: 'content', dangerous: true)]
+    #[McpTool(name: 'found_move_nested_entry', description: 'Move one Matrix block to a 1-based sort position.', annotations: new ToolAnnotations(destructiveHint: true))]
+    #[ToolMeta(category: 'content', dangerous: true)]
     public function moveNestedEntry(int $id, int $position): array
     {
-        return Activity::run('move_nested_entry', fn () => $this->writer->moveNested($id, $position));
+        return Activity::run('found_move_nested_entry', fn () => $this->writer->moveNested($id, $position));
     }
 
     private function query(?string $section, ?string $type, ?string $status, ?string $site, ?string $search, ?string $slug, ?string $author): EntryQuery
@@ -268,13 +264,11 @@ final class EntryTools
         $query = Entry::find()->drafts(false)->orderBy(['dateUpdated' => \SORT_DESC]);
         if ($section) {
             $query->section($section);
-        } elseif (\is_array(CallContext::$sections) && CallContext::$sections !== []) {
-            $query->section(CallContext::$sections);
         }
         if ($type) {
             $query->type($type);
         }
-        // Omit status or "any" → every status (align with count_entries / CP Entries index).
+        // Omit status or "any" → every status (align with found_count_entries / CP Entries index).
         // Pass status: "live" for the previous live-only default.
         $query->status($status === null || $status === '' || $status === 'any' ? null : $status);
         if ($site) {
@@ -300,7 +294,6 @@ final class EntryTools
         if ($id) {
             $query->id($id);
         } elseif ($section && $slug) {
-            $this->guardSection($section);
             $query->section($section)->slug($slug);
         } else {
             throw new ToolCallException('Pass id, or section and slug.');
@@ -313,17 +306,10 @@ final class EntryTools
         if (!$entry instanceof Entry) {
             throw new ToolCallException('No entry matched.');
         }
-        $this->guardSection($entry->getSection()?->handle);
 
         return $entry;
     }
 
-    private function guardSection(?string $handle): void
-    {
-        if (!CallContext::allowsSection($handle)) {
-            throw new ToolCallException('This token cannot access that section.');
-        }
-    }
 
     private function kind(string $class): string
     {
@@ -359,7 +345,7 @@ final class EntryTools
             'categories' => '{group, slug} or an id',
             'users' => '{username} or an id',
             'tags' => '{group, title} or an id',
-            'matrix' => 'use create_nested_entry with a block type handle',
+            'matrix' => 'use found_create_nested_entry with a block type handle',
             'table' => 'array of row objects',
             default => 'the value Craft stores for this field',
         };

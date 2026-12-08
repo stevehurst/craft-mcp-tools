@@ -1,6 +1,6 @@
 <?php
 
-namespace rewish\craft\mcp\http\fetch;
+namespace foundbrand\mcptools\http\fetch;
 
 /**
  * A URL the server will not fetch, or a response it will not accept. The

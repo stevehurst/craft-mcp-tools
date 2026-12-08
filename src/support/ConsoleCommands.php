@@ -1,6 +1,6 @@
 <?php
 
-namespace rewish\craft\mcp\support;
+namespace foundbrand\mcptools\support;
 
 use craft\console\controllers\HelpController;
 use yii\base\InvalidArgumentException;

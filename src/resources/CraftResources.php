@@ -1,6 +1,6 @@
 <?php
 
-namespace rewish\craft\mcp\resources;
+namespace foundbrand\mcptools\resources;
 
 use craft\elements\Entry;
 use Mcp\Capability\Attribute\McpResource;
@@ -9,7 +9,7 @@ use Mcp\Exception\ResourceReadException;
 
 final class CraftResources
 {
-    #[McpResource(uri: 'craft://schema/sections', name: 'all-sections', description: 'All sections.', mimeType: 'application/json')]
+    #[McpResource(uri: 'found://schema/sections', name: 'found_all-sections', description: 'All sections.', mimeType: 'application/json')]
     public function allSections(): array
     {
         $sections = [];
@@ -20,7 +20,7 @@ final class CraftResources
         return ['sections' => $sections];
     }
 
-    #[McpResource(uri: 'craft://schema/fields', name: 'all-fields', description: 'All custom fields.', mimeType: 'application/json')]
+    #[McpResource(uri: 'found://schema/fields', name: 'found_all-fields', description: 'All custom fields.', mimeType: 'application/json')]
     public function allFields(): array
     {
         $fields = [];
@@ -31,7 +31,7 @@ final class CraftResources
         return ['fields' => $fields];
     }
 
-    #[McpResourceTemplate(uriTemplate: 'craft://schema/sections/{handle}', name: 'section-schema', description: 'One section, its entry types, and fields.', mimeType: 'application/json')]
+    #[McpResourceTemplate(uriTemplate: 'found://schema/sections/{handle}', name: 'found_section-schema', description: 'One section, its entry types, and fields.', mimeType: 'application/json')]
     public function sectionSchema(string $handle): array
     {
         $section = \Craft::$app->getEntries()->getSectionByHandle($handle);
@@ -51,7 +51,7 @@ final class CraftResources
         return ['section' => $section->handle, 'entryTypes' => $types];
     }
 
-    #[McpResourceTemplate(uriTemplate: 'craft://schema/fields/{handle}', name: 'field-details', description: 'One field and the sections that use it.', mimeType: 'application/json')]
+    #[McpResourceTemplate(uriTemplate: 'found://schema/fields/{handle}', name: 'found_field-details', description: 'One field and the sections that use it.', mimeType: 'application/json')]
     public function fieldDetails(string $handle): array
     {
         $field = \Craft::$app->getFields()->getFieldByHandle($handle);
@@ -75,7 +75,7 @@ final class CraftResources
         ];
     }
 
-    #[McpResource(uri: 'craft://config/general', name: 'general-config', description: 'Safe general config.', mimeType: 'application/json')]
+    #[McpResource(uri: 'found://config/general', name: 'found_general-config', description: 'Safe general config.', mimeType: 'application/json')]
     public function generalConfig(): array
     {
         $general = \Craft::$app->getConfig()->getGeneral();
@@ -87,13 +87,13 @@ final class CraftResources
         ];
     }
 
-    #[McpResource(uri: 'craft://config/routes', name: 'routes-config', description: 'Custom routes.', mimeType: 'application/json')]
+    #[McpResource(uri: 'found://config/routes', name: 'found_routes-config', description: 'Custom routes.', mimeType: 'application/json')]
     public function routesConfig(): array
     {
         return ['routes' => array_values(\Craft::$app->getRoutes()->getProjectConfigRoutes())];
     }
 
-    #[McpResource(uri: 'craft://config/sites', name: 'sites-config', description: 'Sites.', mimeType: 'application/json')]
+    #[McpResource(uri: 'found://config/sites', name: 'found_sites-config', description: 'Sites.', mimeType: 'application/json')]
     public function sitesConfig(): array
     {
         $sites = [];
@@ -104,7 +104,7 @@ final class CraftResources
         return ['sites' => $sites];
     }
 
-    #[McpResource(uri: 'craft://config/volumes', name: 'volumes-config', description: 'Asset volumes.', mimeType: 'application/json')]
+    #[McpResource(uri: 'found://config/volumes', name: 'found_volumes-config', description: 'Asset volumes.', mimeType: 'application/json')]
     public function volumesConfig(): array
     {
         $volumes = [];
@@ -115,7 +115,7 @@ final class CraftResources
         return ['volumes' => $volumes];
     }
 
-    #[McpResource(uri: 'craft://config/plugins', name: 'installed-plugins', description: 'Installed plugins.', mimeType: 'application/json')]
+    #[McpResource(uri: 'found://config/plugins', name: 'found_installed-plugins', description: 'Installed plugins.', mimeType: 'application/json')]
     public function pluginsConfig(): array
     {
         $plugins = [];
@@ -126,7 +126,7 @@ final class CraftResources
         return ['plugins' => $plugins];
     }
 
-    #[McpResourceTemplate(uriTemplate: 'craft://entries/{section}', name: 'section-entries', description: 'Up to 50 entries in a section.', mimeType: 'application/json')]
+    #[McpResourceTemplate(uriTemplate: 'found://entries/{section}', name: 'found_section-entries', description: 'Up to 50 entries in a section.', mimeType: 'application/json')]
     public function sectionEntries(string $section): array
     {
         $entries = Entry::find()->section($section)->limit(50)->all();
@@ -138,7 +138,7 @@ final class CraftResources
         return ['section' => $section, 'count' => \count($rows), 'entries' => $rows];
     }
 
-    #[McpResourceTemplate(uriTemplate: 'craft://entries/{section}/stats', name: 'section-stats', description: 'Status counts for a section.', mimeType: 'application/json')]
+    #[McpResourceTemplate(uriTemplate: 'found://entries/{section}/stats', name: 'found_section-stats', description: 'Status counts for a section.', mimeType: 'application/json')]
     public function sectionStats(string $section): array
     {
         $stats = [];
@@ -149,7 +149,7 @@ final class CraftResources
         return ['section' => $section, 'stats' => $stats];
     }
 
-    #[McpResourceTemplate(uriTemplate: 'craft://entries/{section}/{slug}', name: 'entry-by-slug', description: 'A light entry summary.', mimeType: 'application/json')]
+    #[McpResourceTemplate(uriTemplate: 'found://entries/{section}/{slug}', name: 'found_entry-by-slug', description: 'A light entry summary.', mimeType: 'application/json')]
     public function entryBySlug(string $section, string $slug): array
     {
         $entry = Entry::find()->section($section)->slug($slug)->one();
@@ -166,15 +166,15 @@ final class CraftResources
         ];
     }
 
-    #[McpResource(uri: 'craft://guides/content-writing', name: 'content-writing-guide', description: 'How to write Craft content through this server.', mimeType: 'text/plain')]
+    #[McpResource(uri: 'found://guides/content-writing', name: 'found_content-writing-guide', description: 'How to write Craft content through this server.', mimeType: 'text/plain')]
     public function writingGuide(): string
     {
         return <<<'TEXT'
-            Writes default to reviewable drafts. Read an entry with get_entry, change fields, and send them back to update_entry.
+            Writes default to reviewable drafts. Read an entry with found_get_entry, change fields, and send them back to found_update_entry.
             Relations use natural keys: {section, slug}, {volume, filename}, {group, slug}, or {username}. Ids are also accepted.
-            Matrix blocks are added with create_nested_entry and moved with move_nested_entry.
-            Call describe_entry_schema before writing a section you have not seen.
-            publish_entry applies a draft. delete_entry moves an entry to the trash.
+            Matrix blocks are added with found_create_nested_entry and moved with found_move_nested_entry.
+            Call found_describe_entry_schema before writing a section you have not seen.
+            found_publish_entry applies a draft. found_delete_entry moves an entry to the trash.
             TEXT;
     }
 }

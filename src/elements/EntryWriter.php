@@ -1,6 +1,6 @@
 <?php
 
-namespace rewish\craft\mcp\elements;
+namespace foundbrand\mcptools\elements;
 
 use craft\base\ElementInterface;
 use craft\base\FieldInterface;
@@ -15,9 +15,9 @@ use craft\models\EntryType;
 use craft\models\Section;
 use craft\models\Site;
 use Mcp\Exception\ToolCallException;
-use rewish\craft\mcp\Mcp;
-use rewish\craft\mcp\support\CallContext;
-use rewish\craft\mcp\support\PreviewLinks;
+use foundbrand\mcptools\McpTools;
+use foundbrand\mcptools\support\CallContext;
+use foundbrand\mcptools\support\PreviewLinks;
 
 final class EntryWriter
 {
@@ -48,11 +48,11 @@ final class EntryWriter
         $fields = \is_array($input['fields'] ?? null) ? $input['fields'] : [];
         $this->applyFields($entry, $fields);
 
-        $userId = CallContext::$userId;
-        $draft = Mcp::settings()->entryWriteMode !== 'live' && ($input['draft'] ?? true) !== false;
+        $userId = CallContext::userId();
+        $draft = McpTools::settings()->entryWriteMode !== 'live' && ($input['draft'] ?? true) !== false;
 
         if ($draft) {
-            $ok = \Craft::$app->getDrafts()->saveElementAsDraft($entry, $userId, 'MCP draft', 'Created by MCP - All in one');
+            $ok = \Craft::$app->getDrafts()->saveElementAsDraft($entry, $userId, 'MCP draft', 'Created by Found MCP Tools');
         } else {
             $entry->enabled = (bool) ($input['enabled'] ?? true);
             $ok = \Craft::$app->getElements()->saveElement($entry);
@@ -433,7 +433,7 @@ final class EntryWriter
 
     private function editable(Entry $entry): Entry
     {
-        if ($entry->getIsDraft() || Mcp::settings()->entryWriteMode === 'live') {
+        if ($entry->getIsDraft() || McpTools::settings()->entryWriteMode === 'live') {
             return $entry;
         }
 
@@ -442,7 +442,7 @@ final class EntryWriter
             return $entry;
         }
 
-        $draft = \Craft::$app->getDrafts()->createDraft($canonical, CallContext::$userId, 'MCP draft', 'Updated by MCP - All in one');
+        $draft = \Craft::$app->getDrafts()->createDraft($canonical, CallContext::userId(), 'MCP draft', 'Updated by Found MCP Tools');
         if (!$draft instanceof Entry) {
             throw new ToolCallException('Craft could not open a draft for that entry.');
         }
@@ -531,18 +531,14 @@ final class EntryWriter
 
     private function assertCan(Section $section, bool $save): void
     {
-        if (!CallContext::allowsSection($section->handle)) {
-            throw new ToolCallException("This token cannot access the {$section->handle} section.");
-        }
-
-        $user = CallContext::$userId ? \Craft::$app->getUsers()->getUserById(CallContext::$userId) : null;
+        $user = CallContext::user();
         if ($user === null) {
             return;
         }
 
         $permission = ($save ? 'saveEntries:' : 'viewEntries:').$section->uid;
         if (!$user->can($permission)) {
-            throw new ToolCallException('This token’s user does not have permission for that section.');
+            throw new ToolCallException('The MCP user does not have permission for that section.');
         }
     }
 

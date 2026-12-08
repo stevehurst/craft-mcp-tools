@@ -1,28 +1,28 @@
 <?php
 
-namespace rewish\craft\mcp\tools;
+namespace foundbrand\mcptools\tools;
 
 use craft\models\Site;
 use Mcp\Capability\Attribute\McpTool;
 use Mcp\Exception\ToolCallException;
 use Mcp\Schema\ToolAnnotations;
-use rewish\craft\mcp\attributes\ToolMeta;
-use rewish\craft\mcp\services\Activity;
+use foundbrand\mcptools\attributes\ToolMeta;
+use foundbrand\mcptools\services\Activity;
 
 final class SiteTools
 {
-    #[McpTool(name: 'list_sites', description: 'List sites with handles, languages, and base URLs.', annotations: new ToolAnnotations(readOnlyHint: true, idempotentHint: true))]
+    #[McpTool(name: 'found_list_sites', description: 'List sites with handles, languages, and base URLs.', annotations: new ToolAnnotations(readOnlyHint: true, idempotentHint: true))]
     #[ToolMeta(category: 'sites')]
     public function listSites(): array
     {
-        return Activity::run('list_sites', fn () => ['count' => \count($this->rows()), 'sites' => $this->rows()]);
+        return Activity::run('found_list_sites', fn () => ['count' => \count($this->rows()), 'sites' => $this->rows()]);
     }
 
-    #[McpTool(name: 'get_site', description: 'Get one site by id or handle.', annotations: new ToolAnnotations(readOnlyHint: true, idempotentHint: true))]
+    #[McpTool(name: 'found_get_site', description: 'Get one site by id or handle.', annotations: new ToolAnnotations(readOnlyHint: true, idempotentHint: true))]
     #[ToolMeta(category: 'sites')]
     public function getSite(?int $id = null, ?string $handle = null): array
     {
-        return Activity::run('get_site', function () use ($id, $handle) {
+        return Activity::run('found_get_site', function () use ($id, $handle) {
             $sites = \Craft::$app->getSites();
             $site = $id ? $sites->getSiteById($id) : ($handle ? $sites->getSiteByHandle($handle) : null);
             if ($site === null) {
@@ -33,11 +33,11 @@ final class SiteTools
         });
     }
 
-    #[McpTool(name: 'list_site_groups', description: 'List site groups and the sites in each.', annotations: new ToolAnnotations(readOnlyHint: true, idempotentHint: true))]
+    #[McpTool(name: 'found_list_site_groups', description: 'List site groups and the sites in each.', annotations: new ToolAnnotations(readOnlyHint: true, idempotentHint: true))]
     #[ToolMeta(category: 'sites')]
     public function listSiteGroups(): array
     {
-        return Activity::run('list_site_groups', static function () {
+        return Activity::run('found_list_site_groups', static function () {
             $groups = [];
             foreach (\Craft::$app->getSites()->getAllGroups() as $group) {
                 $sites = [];

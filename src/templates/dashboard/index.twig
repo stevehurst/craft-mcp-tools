@@ -2,13 +2,13 @@
 {% set title = "Dashboard" %}
 {% set selectedSubnavItem = "dashboard" %}
 {% set actionButton %}
-  <a class="btn submit" href="{{ cpUrl('craft-mcp/setup') }}">Connect</a>
+  <a class="btn submit" href="{{ craftMcpSettingsUrl }}">Craft MCP settings</a>
 {% endset %}
 
 {% block content %}
-  {% include "craft-mcp/_includes/ui" %}
+  {% include "found-mcp-tools/_includes/ui" %}
   <div class="mcp">
-    <p class="mcp-intro">Agents read this install directly. Writes land as drafts you can review before they go live.</p>
+    <p class="mcp-intro">Found MCP Tools adds <code>found_*</code> tools, prompts, and resources to Craft’s built-in MCP server. Craft handles connecting, sign-in, and access levels. Writes land as drafts you can review before they go live.</p>
 
     {% if not checklist.ready %}
       <section class="pane mcp-card">
@@ -16,9 +16,15 @@
         <div class="mcp-card-body">
           <ul class="mcp-checklist">
             <li>
+              <span class="mcp-check {{ checklist.connect ? 'is-done' : '' }}"></span>
+              <span>
+                {% if checklist.connect %}Craft’s MCP server is on{% else %}<a href="{{ craftMcpSettingsUrl }}">Turn on Craft’s MCP server</a> (Settings → MCP){% endif %}
+              </span>
+            </li>
+            <li>
               <span class="mcp-check {{ checklist.server ? 'is-done' : '' }}"></span>
               <span>
-                {% if checklist.server %}Server on{% else %}<a href="{{ cpUrl('craft-mcp/settings') }}">Turn the server on</a>{% endif %}
+                {% if checklist.server %}Found tools on{% else %}<a href="{{ cpUrl('found-mcp-tools/settings') }}">Turn Found tools on</a>{% endif %}
               </span>
             </li>
             <li>
@@ -28,29 +34,9 @@
               </span>
             </li>
             <li>
-              <span class="mcp-check {{ checklist.connect ? 'is-done' : '' }}"></span>
-              <span>
-                {% if checklist.connect %}
-                  Connect path ready ({{ settings.httpTransport ? 'HTTP' : 'stdio' }})
-                {% else %}
-                  <a href="{{ cpUrl('craft-mcp/setup') }}">Pick a connect path</a> — local stdio or remote HTTP
-                {% endif %}
-              </span>
-            </li>
-            <li>
-              <span class="mcp-check {{ checklist.access ? 'is-done' : '' }}"></span>
-              <span>
-                {% if checklist.access %}
-                  Access ready (token or OAuth)
-                {% else %}
-                  <a href="{{ cpUrl('craft-mcp/tokens') }}">Mint a token</a> or <a href="{{ cpUrl('craft-mcp/settings') }}">enable OAuth</a>
-                {% endif %}
-              </span>
-            </li>
-            <li>
               <span class="mcp-check {{ checklist.activity ? 'is-done' : '' }}"></span>
               <span>
-                {% if checklist.activity %}First tool call recorded{% else %}Wait for the first Activity call after connecting{% endif %}
+                {% if checklist.activity %}First tool call recorded{% else %}Connect a client to Craft’s MCP server and call a <code>found_*</code> tool{% endif %}
               </span>
             </li>
           </ul>
@@ -61,14 +47,32 @@
     <div class="mcp-status-cards">
       <section class="pane mcp-status-card">
         <div class="mcp-status-card-head">
-          <strong>Server</strong>
+          <strong>Craft MCP server</strong>
+          <span class="mcp-pill {{ craftMcpEnabled ? 'is-on' : 'is-off' }}">{{ craftMcpEnabled ? 'On' : 'Off' }}</span>
+        </div>
+        {% if craftMcpUrl %}
+          <p>Endpoint <code>{{ craftMcpUrl }}</code></p>
+          <div class="mcp-actions">
+            <button type="button" class="btn small" data-mcp-copy="#mcp-dash-endpoint">Copy URL</button>
+            <a class="btn small" href="{{ craftMcpSettingsUrl }}">Settings</a>
+          </div>
+          <pre id="mcp-dash-endpoint" hidden>{{ craftMcpUrl }}</pre>
+        {% else %}
+          <p>Off. Stdio still works: <code>php craft mcp/serve --user=&lt;username&gt;</code></p>
+          <a class="btn small" href="{{ craftMcpSettingsUrl }}">Settings</a>
+        {% endif %}
+      </section>
+
+      <section class="pane mcp-status-card">
+        <div class="mcp-status-card-head">
+          <strong>Found tools</strong>
           <span class="mcp-pill {{ settings.enabled ? 'is-on' : 'is-off' }}">{{ settings.enabled ? 'On' : 'Off' }}</span>
         </div>
         <p>{{ craft.app.env }}</p>
         {% if canManage %}
           <form class="mcp-toggle-form" method="post">
             {{ csrfInput() }}
-            {{ actionInput('craft-mcp/cp/toggle-setting') }}
+            {{ actionInput('found-mcp-tools/cp/toggle-setting') }}
             {{ hiddenInput('key', 'enabled') }}
             {{ hiddenInput('value', settings.enabled ? '0' : '1') }}
             <button class="btn small" type="submit">{{ settings.enabled ? 'Turn off' : 'Turn on' }}</button>
@@ -85,100 +89,29 @@
         {% if canManage %}
           <form class="mcp-toggle-form" method="post">
             {{ csrfInput() }}
-            {{ actionInput('craft-mcp/cp/toggle-setting') }}
+            {{ actionInput('found-mcp-tools/cp/toggle-setting') }}
             {{ hiddenInput('key', 'enableDangerousTools') }}
             {{ hiddenInput('value', settings.enableDangerousTools ? '0' : '1') }}
             <button class="btn small" type="submit">{{ settings.enableDangerousTools ? 'Turn off' : 'Turn on' }}</button>
           </form>
         {% endif %}
       </section>
-
-      <section class="pane mcp-status-card">
-        <div class="mcp-status-card-head">
-          <strong>HTTP</strong>
-          <span class="mcp-pill {{ settings.httpTransport ? 'is-on' : '' }}">{{ settings.httpTransport ? 'On' : 'Off' }}</span>
-        </div>
-        <p>Endpoint <code>{{ endpointUrl }}</code></p>
-        <div class="mcp-actions">
-          <button type="button" class="btn small" data-mcp-copy="#mcp-dash-endpoint">Copy URL</button>
-          {% if canManage %}
-            <form class="mcp-toggle-form" method="post">
-              {{ csrfInput() }}
-              {{ actionInput('craft-mcp/cp/toggle-setting') }}
-              {{ hiddenInput('key', 'httpTransport') }}
-              {{ hiddenInput('value', settings.httpTransport ? '0' : '1') }}
-              <button class="btn small" type="submit">{{ settings.httpTransport ? 'Turn off' : 'Turn on' }}</button>
-            </form>
-          {% endif %}
-        </div>
-        <pre id="mcp-dash-endpoint" hidden>{{ endpointUrl }}</pre>
-      </section>
-
-      <section class="pane mcp-status-card">
-        <div class="mcp-status-card-head">
-          <strong>OAuth</strong>
-          {% if oauthStatus == 'needsUrl' %}
-            <span class="mcp-pill is-warn">Needs URL</span>
-          {% elseif oauthStatus == 'on' %}
-            <span class="mcp-pill is-on">On</span>
-          {% else %}
-            <span class="mcp-pill">Off</span>
-          {% endif %}
-        </div>
-        {% if oauthStatus == 'needsUrl' %}
-          <p>Set <code>httpPublicUrl</code> so clients can reach Craft.</p>
-          <a class="btn small" href="{{ cpUrl('craft-mcp/settings') }}">Settings</a>
-        {% elseif oauthStatus == 'on' %}
-          <p>{{ appCount }} connected app{{ appCount == 1 ? '' : 's' }}</p>
-          <div class="mcp-actions">
-            <a class="btn small" href="{{ cpUrl('craft-mcp/tokens') }}">Access</a>
-            {% if canManage %}
-              <form class="mcp-toggle-form" method="post">
-                {{ csrfInput() }}
-                {{ actionInput('craft-mcp/cp/toggle-setting') }}
-                {{ hiddenInput('key', 'oauth') }}
-                {{ hiddenInput('value', '0') }}
-                <button class="btn small" type="submit">Turn off</button>
-              </form>
-            {% endif %}
-          </div>
-        {% else %}
-          <p>Paste the MCP URL in Claude Connectors after enabling.</p>
-          {% if canManage %}
-            <form class="mcp-toggle-form" method="post">
-              {{ csrfInput() }}
-              {{ actionInput('craft-mcp/cp/toggle-setting') }}
-              {{ hiddenInput('key', 'oauth') }}
-              {{ hiddenInput('value', '1') }}
-              <button class="btn small" type="submit">Turn on</button>
-            </form>
-          {% else %}
-            <a class="btn small" href="{{ cpUrl('craft-mcp/settings') }}">Settings</a>
-          {% endif %}
-        {% endif %}
-      </section>
     </div>
 
     <div class="mcp-metrics">
-      <a class="pane mcp-metric" href="{{ cpUrl('craft-mcp/tools') }}">
+      <a class="pane mcp-metric" href="{{ cpUrl('found-mcp-tools/tools') }}">
         <span class="mcp-metric-go" aria-hidden="true"></span>
         <em>Tools</em>
         <b>{{ toolCount }}</b>
         <span>of {{ toolTotal }} exposed</span>
       </a>
-      <a class="pane mcp-metric" href="{{ cpUrl('craft-mcp/tokens') }}">
-        <span class="mcp-metric-go" aria-hidden="true"></span>
-        <em>Access</em>
-        <b>{{ tokenCount }}</b>
-        <span>tokens · {{ appCount }} apps</span>
-      </a>
-      <a class="pane mcp-metric" href="{{ cpUrl('craft-mcp/activity') }}">
+      <a class="pane mcp-metric" href="{{ cpUrl('found-mcp-tools/activity') }}">
         <span class="mcp-metric-go" aria-hidden="true"></span>
         <em>Activity</em>
         <b>{{ callsToday }}</b>
         <span>calls today</span>
       </a>
-      <a class="pane mcp-metric" href="{{ cpUrl('craft-mcp/drafts') }}">
+      <a class="pane mcp-metric" href="{{ cpUrl('found-mcp-tools/drafts') }}">
         <span class="mcp-metric-go" aria-hidden="true"></span>
         <em>Drafts</em>
         <b>{{ draftCount }}</b>
@@ -186,47 +119,31 @@
       </a>
     </div>
 
-    <div class="mcp-grid">
-      <section class="pane mcp-card">
-        <div class="mcp-card-head">
-          <h2>Recent activity</h2>
-          <a class="btn small" href="{{ cpUrl('craft-mcp/activity') }}">View all</a>
+    <section class="pane mcp-card">
+      <div class="mcp-card-head">
+        <h2>Recent activity</h2>
+        <a class="btn small" href="{{ cpUrl('found-mcp-tools/activity') }}">View all</a>
+      </div>
+      {% if activity is empty %}
+        <div class="mcp-empty">
+          <strong>No tool calls yet</strong>
+          <p>Connect a client to Craft’s MCP server, then ask it to list sections.</p>
         </div>
-        {% if activity is empty %}
-          <div class="mcp-empty">
-            <strong>No tool calls yet</strong>
-            <p>Connect a client, then ask it to list sections.</p>
-          </div>
-        {% else %}
-          <table>
-            <thead><tr><th>Tool</th><th>Result</th><th>ms</th><th>When</th></tr></thead>
-            <tbody>
-              {% for row in activity %}
-                <tr>
-                  <td><code>{{ row.tool }}</code></td>
-                  <td>{% if row.success %}<span class="mcp-pill is-on">ok</span>{% else %}<span class="mcp-pill is-off">failed</span>{% endif %}</td>
-                  <td>{{ row.durationMs }}</td>
-                  <td>{{ row.dateCreated|date('short') }}</td>
-                </tr>
-              {% endfor %}
-            </tbody>
-          </table>
-        {% endif %}
-      </section>
-
-      <section class="pane mcp-card">
-        <div class="mcp-card-head">
-          <h2>Connect</h2>
-          <a class="btn small" href="{{ cpUrl('craft-mcp/setup') }}">Full setup</a>
-        </div>
-        <div class="mcp-card-body">
-          <p>Three paths: local stdio, remote token, or Claude OAuth. Open Setup for copy-paste blocks and checklists.</p>
-          <div class="mcp-actions">
-            <a class="btn small submit" href="{{ cpUrl('craft-mcp/setup') }}">Open Setup</a>
-            <a class="btn small" href="{{ cpUrl('craft-mcp/tokens') }}">Access</a>
-          </div>
-        </div>
-      </section>
-    </div>
+      {% else %}
+        <table>
+          <thead><tr><th>Tool</th><th>Result</th><th>ms</th><th>When</th></tr></thead>
+          <tbody>
+            {% for row in activity %}
+              <tr>
+                <td><code>{{ row.tool }}</code></td>
+                <td>{% if row.success %}<span class="mcp-pill is-on">ok</span>{% else %}<span class="mcp-pill is-off">failed</span>{% endif %}</td>
+                <td>{{ row.durationMs }}</td>
+                <td>{{ row.dateCreated|date('short') }}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      {% endif %}
+    </section>
   </div>
 {% endblock %}

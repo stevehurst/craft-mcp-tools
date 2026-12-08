@@ -1,13 +1,13 @@
 <?php
 
-namespace rewish\craft\mcp\support;
+namespace foundbrand\mcptools\support;
 
 use Mcp\Exception\ToolCallException;
-use rewish\craft\mcp\http\fetch\FetchRefused;
-use rewish\craft\mcp\http\fetch\SafeFetch;
+use foundbrand\mcptools\http\fetch\FetchRefused;
+use foundbrand\mcptools\http\fetch\SafeFetch;
 
 /**
- * The bytes of a file handed to upload_asset.
+ * The bytes of a file handed to found_upload_asset.
  *
  * MCP has no binary channel, and a model cannot realistically put a megabyte
  * image into a tool call as base64, so a URL the server fetches is the useful

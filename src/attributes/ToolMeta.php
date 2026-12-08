@@ -1,17 +1,17 @@
 <?php
 
-namespace rewish\craft\mcp\attributes;
+namespace foundbrand\mcptools\attributes;
 
 /**
- * Policy metadata for an MCP tool. The registrar reads this when deciding
- * whether a token scope is allowed to see the tool.
+ * Plugin metadata for an MCP tool: its category in the control panel, and
+ * whether it is a dangerous write that enableDangerousTools must turn on.
+ * Access levels come from Craft's own attributes (RequiresAdmin, etc.).
  */
 #[\Attribute(\Attribute::TARGET_METHOD)]
 final class ToolMeta
 {
     public function __construct(
         public string $category,
-        public string $minScope = 'readonly',
         public bool $dangerous = false,
     ) {}
 }

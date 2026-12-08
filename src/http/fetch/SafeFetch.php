@@ -1,9 +1,9 @@
 <?php
 
-namespace rewish\craft\mcp\http\fetch;
+namespace foundbrand\mcptools\http\fetch;
 
 /**
- * Fetches a URL for upload_asset without letting it reach the server's own
+ * Fetches a URL for found_upload_asset without letting it reach the server's own
  * network.
  *
  * A server that fetches a URL on request can be pointed at what only it can

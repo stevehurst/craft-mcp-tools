@@ -1,10 +1,8 @@
 {
-  "name": "rewi.sh/craft-mcp",
-  "description": "MCP - All in one. An MCP server for Craft CMS with content tools and a control panel for tokens, activity, and agent drafts.",
+  "name": "foundbrand/craft-mcp-tools",
+  "description": "Found MCP Tools for Craft CMS. Adds content, schema, and site tools, prompts, and resources to Craft's built-in MCP server.",
   "type": "craft-plugin",
   "license": "MIT",
-  "version": "1.2.3",
-  "homepage": "https://rewi.sh",
   "keywords": [
     "craftcms",
     "craft-plugin",
@@ -14,21 +12,23 @@
   ],
   "authors": [
     {
+      "name": "Found Brand Agency",
+      "homepage": "https://foundbrand.agency"
+    },
+    {
       "name": "rewi.sh",
-      "homepage": "https://rewi.sh"
+      "homepage": "https://rewi.sh",
+      "role": "Original author (rewi.sh/craft-mcp)"
     }
   ],
   "support": {
-    "docs": "https://github.com/rewishapp/craft-mcp#readme",
-    "issues": "https://github.com/rewishapp/craft-mcp/issues",
-    "source": "https://github.com/rewishapp/craft-mcp"
+    "docs": "https://github.com/stevehurst/craft-mcp-tools#readme",
+    "issues": "https://github.com/stevehurst/craft-mcp-tools/issues",
+    "source": "https://github.com/stevehurst/craft-mcp-tools"
   },
   "require": {
     "php": ">=8.2",
-    "craftcms/cms": "^5.0.0 || ^6.0",
-    "mcp/sdk": "^0.7 || ^0.8",
-    "nyholm/psr7": "^1.8",
-    "symfony/finder": "^6.4 || ^7.3 || ^8.0"
+    "craftcms/cms": "^5.12.1"
   },
   "require-dev": {
     "php-cs-fixer/shim": "^3.85",
@@ -39,30 +39,26 @@
   },
   "autoload": {
     "psr-4": {
-      "rewish\\craft\\mcp\\": "src/"
+      "foundbrand\\mcptools\\": "src/"
     }
   },
   "autoload-dev": {
     "psr-4": {
-      "rewish\\craft\\mcp\\tests\\": "tests/"
+      "foundbrand\\mcptools\\tests\\": "tests/"
     }
   },
-  "bin": [
-    "bin/mcp-server"
-  ],
   "extra": {
-    "handle": "craft-mcp",
-    "name": "MCP - All in one",
-    "developer": "rewi.sh",
-    "developerUrl": "https://rewi.sh",
-    "documentationUrl": "https://github.com/rewishapp/craft-mcp/blob/main/docs/README.md",
-    "changelogUrl": "https://raw.githubusercontent.com/rewishapp/craft-mcp/main/CHANGELOG.md",
-    "class": "rewish\\craft\\mcp\\Mcp"
+    "handle": "found-mcp-tools",
+    "name": "Found MCP Tools",
+    "developer": "Found Brand Agency",
+    "developerUrl": "https://foundbrand.agency",
+    "documentationUrl": "https://github.com/stevehurst/craft-mcp-tools/blob/main/README.md",
+    "changelogUrl": "https://raw.githubusercontent.com/stevehurst/craft-mcp-tools/main/CHANGELOG.md",
+    "class": "foundbrand\\mcptools\\McpTools"
   },
   "config": {
     "allow-plugins": {
       "craftcms/plugin-installer": true,
-      "php-http/discovery": true,
       "yiisoft/yii2-composer": true
     },
     "sort-packages": true

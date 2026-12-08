@@ -1,20 +1,21 @@
 <?php
 
-namespace rewish\craft\mcp\tools;
+namespace foundbrand\mcptools\tools;
 
 use Mcp\Capability\Attribute\McpTool;
+use craft\mcp\attributes\RequiresAdmin;
 use Mcp\Schema\ToolAnnotations;
-use rewish\craft\mcp\attributes\ToolMeta;
-use rewish\craft\mcp\services\Activity;
-use rewish\craft\mcp\support\ConsoleCommands;
+use foundbrand\mcptools\attributes\ToolMeta;
+use foundbrand\mcptools\services\Activity;
+use foundbrand\mcptools\support\ConsoleCommands;
 
 final class SystemTools
 {
-    #[McpTool(name: 'get_system_info', description: 'Craft version, PHP version, database driver, and environment.', annotations: new ToolAnnotations(readOnlyHint: true, idempotentHint: true))]
+    #[McpTool(name: 'found_get_system_info', description: 'Craft version, PHP version, database driver, and environment.', annotations: new ToolAnnotations(readOnlyHint: true, idempotentHint: true))]
     #[ToolMeta(category: 'system')]
     public function getSystemInfo(): array
     {
-        return Activity::run('get_system_info', static function () {
+        return Activity::run('found_get_system_info', static function () {
             $db = \Craft::$app->getDb();
 
             return [
@@ -30,11 +31,12 @@ final class SystemTools
         });
     }
 
-    #[McpTool(name: 'get_config', description: 'A safe slice of general config. Secrets are not included.', annotations: new ToolAnnotations(readOnlyHint: true, idempotentHint: true))]
-    #[ToolMeta(category: 'system', minScope: 'full')]
+    #[McpTool(name: 'found_get_config', description: 'A safe slice of general config. Secrets are not included.', annotations: new ToolAnnotations(readOnlyHint: true, idempotentHint: true))]
+    #[ToolMeta(category: 'system')]
+    #[RequiresAdmin]
     public function getConfig(): array
     {
-        return Activity::run('get_config', static function () {
+        return Activity::run('found_get_config', static function () {
             $general = \Craft::$app->getConfig()->getGeneral();
 
             return [
@@ -49,11 +51,12 @@ final class SystemTools
         });
     }
 
-    #[McpTool(name: 'read_logs', description: 'Read the tail of the newest Craft log file. Lines that look like secrets are redacted.', annotations: new ToolAnnotations(readOnlyHint: true))]
-    #[ToolMeta(category: 'system', minScope: 'full')]
+    #[McpTool(name: 'found_read_logs', description: 'Read the tail of the newest Craft log file. Lines that look like secrets are redacted.', annotations: new ToolAnnotations(readOnlyHint: true))]
+    #[ToolMeta(category: 'system')]
+    #[RequiresAdmin]
     public function readLogs(int $lines = 80, ?string $contains = null): array
     {
-        return Activity::run('read_logs', function () use ($lines, $contains) {
+        return Activity::run('found_read_logs', function () use ($lines, $contains) {
             $path = $this->latestLog();
             if ($path === null) {
                 return ['found' => false, 'lines' => []];
@@ -73,11 +76,12 @@ final class SystemTools
         });
     }
 
-    #[McpTool(name: 'get_last_error', description: 'Return the most recent error line from the Craft log.', annotations: new ToolAnnotations(readOnlyHint: true))]
-    #[ToolMeta(category: 'system', minScope: 'full')]
+    #[McpTool(name: 'found_get_last_error', description: 'Return the most recent error line from the Craft log.', annotations: new ToolAnnotations(readOnlyHint: true))]
+    #[ToolMeta(category: 'system')]
+    #[RequiresAdmin]
     public function getLastError(): array
     {
-        return Activity::run('get_last_error', function () {
+        return Activity::run('found_get_last_error', function () {
             $path = $this->latestLog();
             if ($path === null) {
                 return ['found' => false];
@@ -94,11 +98,12 @@ final class SystemTools
         });
     }
 
-    #[McpTool(name: 'clear_caches', description: 'Flush Craft data and element caches.', annotations: new ToolAnnotations(destructiveHint: true))]
-    #[ToolMeta(category: 'system', minScope: 'full', dangerous: true)]
+    #[McpTool(name: 'found_clear_caches', description: 'Flush Craft data and element caches.', annotations: new ToolAnnotations(destructiveHint: true))]
+    #[ToolMeta(category: 'system', dangerous: true)]
+    #[RequiresAdmin]
     public function clearCaches(): array
     {
-        return Activity::run('clear_caches', static function () {
+        return Activity::run('found_clear_caches', static function () {
             \Craft::$app->getCache()->flush();
             \Craft::$app->getElements()->invalidateAllCaches();
 
@@ -106,11 +111,11 @@ final class SystemTools
         });
     }
 
-    #[McpTool(name: 'list_console_commands', description: 'List Craft console command ids. Complete when the server is running over stdio. Unavailable over HTTP.', annotations: new ToolAnnotations(readOnlyHint: true, idempotentHint: true))]
+    #[McpTool(name: 'found_list_console_commands', description: 'List Craft console command ids. Complete when the server is running over stdio. Unavailable over HTTP.', annotations: new ToolAnnotations(readOnlyHint: true, idempotentHint: true))]
     #[ToolMeta(category: 'system')]
     public function listConsoleCommands(): array
     {
-        return Activity::run('list_console_commands', static function () {
+        return Activity::run('found_list_console_commands', static function () {
             // Over HTTP Craft loads web controllers, so a count of 0 would read as an install with none.
             if (!\Craft::$app->getRequest()->getIsConsoleRequest()) {
                 return [
@@ -133,11 +138,11 @@ final class SystemTools
         });
     }
 
-    #[McpTool(name: 'list_routes', description: 'List custom routes saved in Craft.', annotations: new ToolAnnotations(readOnlyHint: true, idempotentHint: true))]
+    #[McpTool(name: 'found_list_routes', description: 'List custom routes saved in Craft.', annotations: new ToolAnnotations(readOnlyHint: true, idempotentHint: true))]
     #[ToolMeta(category: 'system')]
     public function listRoutes(): array
     {
-        return Activity::run('list_routes', static function () {
+        return Activity::run('found_list_routes', static function () {
             $routes = [];
             foreach (\Craft::$app->getRoutes()->getProjectConfigRoutes() as $route) {
                 $routes[] = [

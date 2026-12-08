@@ -1,6 +1,6 @@
 <?php
 
-namespace rewish\craft\mcp\http\fetch;
+namespace foundbrand\mcptools\http\fetch;
 
 /**
  * What the transport brought back: the status, the content type, and the

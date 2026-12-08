@@ -1,12 +1,13 @@
 <?php
 
-namespace rewish\craft\mcp\tools;
+namespace foundbrand\mcptools\tools;
 
+use craft\mcp\attributes\RequiresPermission;
 use Mcp\Capability\Attribute\McpTool;
 use Mcp\Schema\ToolAnnotations;
-use rewish\craft\mcp\attributes\ToolMeta;
-use rewish\craft\mcp\services\Activity;
-use rewish\craft\mcp\support\Page;
+use foundbrand\mcptools\attributes\ToolMeta;
+use foundbrand\mcptools\services\Activity;
+use foundbrand\mcptools\support\Page;
 use Solspace\Calendar\Elements\Event;
 use Solspace\Freeform\Elements\Submission;
 
@@ -18,11 +19,12 @@ final class OptionalTools
             || \Craft::$app->getPlugins()->isPluginInstalled('calendar');
     }
 
-    #[McpTool(name: 'list_freeform_submissions', description: 'List recent Freeform submissions when Freeform is installed.', annotations: new ToolAnnotations(readOnlyHint: true))]
-    #[ToolMeta(category: 'freeform', minScope: 'content')]
+    #[McpTool(name: 'found_list_freeform_submissions', description: 'List recent Freeform submissions when Freeform is installed.', annotations: new ToolAnnotations(readOnlyHint: true))]
+    #[ToolMeta(category: 'freeform')]
+    #[RequiresPermission('accessPlugin-freeform')]
     public function listFreeformSubmissions(int $limit = 25): array
     {
-        return Activity::run('list_freeform_submissions', static function () use ($limit) {
+        return Activity::run('found_list_freeform_submissions', static function () use ($limit) {
             if (!\Craft::$app->getPlugins()->isPluginInstalled('freeform') || !class_exists(Submission::class)) {
                 return ['available' => false, 'submissions' => []];
             }
@@ -42,11 +44,11 @@ final class OptionalTools
         });
     }
 
-    #[McpTool(name: 'list_calendar_events', description: 'List upcoming Calendar events when Calendar is installed.', annotations: new ToolAnnotations(readOnlyHint: true))]
+    #[McpTool(name: 'found_list_calendar_events', description: 'List upcoming Calendar events when Calendar is installed.', annotations: new ToolAnnotations(readOnlyHint: true))]
     #[ToolMeta(category: 'calendar')]
     public function listCalendarEvents(int $limit = 25): array
     {
-        return Activity::run('list_calendar_events', static function () use ($limit) {
+        return Activity::run('found_list_calendar_events', static function () use ($limit) {
             if (!\Craft::$app->getPlugins()->isPluginInstalled('calendar') || !class_exists(Event::class)) {
                 return ['available' => false, 'events' => []];
             }

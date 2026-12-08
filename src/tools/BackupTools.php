@@ -1,19 +1,21 @@
 <?php
 
-namespace rewish\craft\mcp\tools;
+namespace foundbrand\mcptools\tools;
 
 use Mcp\Capability\Attribute\McpTool;
+use craft\mcp\attributes\RequiresAdmin;
 use Mcp\Schema\ToolAnnotations;
-use rewish\craft\mcp\attributes\ToolMeta;
-use rewish\craft\mcp\services\Activity;
+use foundbrand\mcptools\attributes\ToolMeta;
+use foundbrand\mcptools\services\Activity;
 
 final class BackupTools
 {
-    #[McpTool(name: 'list_backups', description: 'List database backup files in storage/backups.', annotations: new ToolAnnotations(readOnlyHint: true))]
-    #[ToolMeta(category: 'backup', minScope: 'full')]
+    #[McpTool(name: 'found_list_backups', description: 'List database backup files in storage/backups.', annotations: new ToolAnnotations(readOnlyHint: true))]
+    #[ToolMeta(category: 'backup')]
+    #[RequiresAdmin]
     public function listBackups(): array
     {
-        return Activity::run('list_backups', static function () {
+        return Activity::run('found_list_backups', static function () {
             $dir = \Craft::$app->getPath()->getDbBackupPath();
             $files = glob($dir.'/*') ?: [];
             $rows = [];
@@ -32,11 +34,12 @@ final class BackupTools
         });
     }
 
-    #[McpTool(name: 'create_backup', description: 'Create a database backup in storage/backups.', annotations: new ToolAnnotations(destructiveHint: true))]
-    #[ToolMeta(category: 'backup', minScope: 'full', dangerous: true)]
+    #[McpTool(name: 'found_create_backup', description: 'Create a database backup in storage/backups.', annotations: new ToolAnnotations(destructiveHint: true))]
+    #[ToolMeta(category: 'backup', dangerous: true)]
+    #[RequiresAdmin]
     public function createBackup(): array
     {
-        return Activity::run('create_backup', static function () {
+        return Activity::run('found_create_backup', static function () {
             $path = \Craft::$app->getDb()->backup();
 
             return ['success' => true, 'file' => basename($path)];

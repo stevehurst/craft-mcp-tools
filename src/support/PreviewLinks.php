@@ -1,11 +1,11 @@
 <?php
 
-namespace rewish\craft\mcp\support;
+namespace foundbrand\mcptools\support;
 
 use craft\elements\Entry;
 use craft\helpers\DateTimeHelper;
 use craft\helpers\UrlHelper;
-use rewish\craft\mcp\Mcp;
+use foundbrand\mcptools\McpTools;
 
 /**
  * Craft preview-token URL for an entry (draft or live), when it has a URL.
@@ -17,7 +17,7 @@ final class PreviewLinks
 {
     public static function forEntry(Entry $entry): ?string
     {
-        $settings = Mcp::settings();
+        $settings = McpTools::settings();
         if (!$settings->previewUrls) {
             return null;
         }
@@ -79,7 +79,7 @@ final class PreviewLinks
             ],
         ];
 
-        $settings = Mcp::settings();
+        $settings = McpTools::settings();
         $tokens = \Craft::$app->getTokens();
 
         if ($settings->previewTokenDuration !== null && $settings->previewTokenDuration > 0) {

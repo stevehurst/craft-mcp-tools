@@ -1,10 +1,10 @@
 <?php
 
-namespace rewish\craft\mcp\services;
+namespace foundbrand\mcptools\services;
 
-use rewish\craft\mcp\Mcp;
-use rewish\craft\mcp\records\ActivityRecord;
-use rewish\craft\mcp\support\CallContext;
+use foundbrand\mcptools\McpTools;
+use foundbrand\mcptools\records\ActivityRecord;
+use foundbrand\mcptools\support\CallContext;
 
 final class Activity
 {
@@ -29,10 +29,9 @@ final class Activity
     {
         try {
             $record = new ActivityRecord();
-            $record->userId = CallContext::$userId;
-            $record->tokenId = CallContext::$tokenId;
+            $record->userId = CallContext::userId();
             $record->tool = $tool;
-            $record->transport = CallContext::$transport;
+            $record->transport = CallContext::transport();
             $record->success = $success;
             $record->durationMs = (int) ((hrtime(true) - $started) / 1_000_000);
             $record->message = $message !== null ? mb_substr($message, 0, 2000) : null;
@@ -44,7 +43,7 @@ final class Activity
 
     private static function guardSize(mixed $result): void
     {
-        $max = Mcp::settings()->maxResponseBytes;
+        $max = McpTools::settings()->maxResponseBytes;
         if ($max < 1) {
             return;
         }

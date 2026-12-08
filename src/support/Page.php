@@ -1,6 +1,6 @@
 <?php
 
-namespace rewish\craft\mcp\support;
+namespace foundbrand\mcptools\support;
 
 final class Page
 {

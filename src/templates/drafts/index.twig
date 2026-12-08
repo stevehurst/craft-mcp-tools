@@ -3,7 +3,7 @@
 {% set selectedSubnavItem = "drafts" %}
 
 {% block content %}
-  {% include "craft-mcp/_includes/ui" %}
+  {% include "found-mcp-tools/_includes/ui" %}
   <div class="mcp">
     <p class="mcp-intro">Recent drafts on this install, including those saved by agents. Publish when ready.</p>
     <section class="pane mcp-card">
@@ -29,7 +29,7 @@
                 <td class="mcp-actions-cell">
                   <form method="post">
                     {{ csrfInput() }}
-                    {{ actionInput('craft-mcp/cp/publish-draft') }}
+                    {{ actionInput('found-mcp-tools/cp/publish-draft') }}
                     {{ hiddenInput('entryId', draft.id) }}
                     <button class="btn submit small" type="submit">Publish</button>
                   </form>

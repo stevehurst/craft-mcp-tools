@@ -1,22 +1,23 @@
 <?php
 
-namespace rewish\craft\mcp\tools;
+namespace foundbrand\mcptools\tools;
 
 use craft\models\GqlSchema;
+use craft\mcp\attributes\RequiresAdmin;
 use Mcp\Capability\Attribute\McpTool;
 use Mcp\Capability\Attribute\Schema;
 use Mcp\Exception\ToolCallException;
 use Mcp\Schema\ToolAnnotations;
-use rewish\craft\mcp\attributes\ToolMeta;
-use rewish\craft\mcp\services\Activity;
+use foundbrand\mcptools\attributes\ToolMeta;
+use foundbrand\mcptools\services\Activity;
 
 final class GraphqlTools
 {
-    #[McpTool(name: 'list_graphql_schemas', description: 'List GraphQL schemas.', annotations: new ToolAnnotations(readOnlyHint: true, idempotentHint: true))]
+    #[McpTool(name: 'found_list_graphql_schemas', description: 'List GraphQL schemas.', annotations: new ToolAnnotations(readOnlyHint: true, idempotentHint: true))]
     #[ToolMeta(category: 'graphql')]
     public function listGraphqlSchemas(): array
     {
-        return Activity::run('list_graphql_schemas', function () {
+        return Activity::run('found_list_graphql_schemas', function () {
             $schemas = [];
             foreach (\Craft::$app->getGql()->getSchemas() as $schema) {
                 $schemas[] = $this->schemaRow($schema);
@@ -26,42 +27,45 @@ final class GraphqlTools
         });
     }
 
-    #[McpTool(name: 'get_graphql_schema', description: 'Describe one GraphQL schema by uid or name, including whether it is the public schema.', annotations: new ToolAnnotations(readOnlyHint: true, idempotentHint: true))]
+    #[McpTool(name: 'found_get_graphql_schema', description: 'Describe one GraphQL schema by uid or name, including whether it is the public schema.', annotations: new ToolAnnotations(readOnlyHint: true, idempotentHint: true))]
     #[ToolMeta(category: 'graphql')]
     public function getGraphqlSchema(string $uidOrName): array
     {
-        return Activity::run('get_graphql_schema', function () use ($uidOrName) {
+        return Activity::run('found_get_graphql_schema', function () use ($uidOrName) {
             $schema = $this->find($uidOrName);
 
             return ['found' => true, 'schema' => $this->schemaRow($schema)];
         });
     }
 
-    #[McpTool(name: 'query_graphql', description: 'Run a read-only GraphQL query. Mutations are rejected.', annotations: new ToolAnnotations(readOnlyHint: true))]
-    #[ToolMeta(category: 'graphql', minScope: 'full')]
+    #[McpTool(name: 'found_query_graphql', description: 'Run a read-only GraphQL query. Mutations are rejected.', annotations: new ToolAnnotations(readOnlyHint: true))]
+    #[ToolMeta(category: 'graphql')]
+    #[RequiresAdmin]
     public function queryGraphql(string $query, ?string $schema = null, #[Schema(type: 'object', additionalProperties: true)] ?array $variables = null): array
     {
-        return Activity::run('query_graphql', function () use ($query, $schema, $variables) {
+        return Activity::run('found_query_graphql', function () use ($query, $schema, $variables) {
             if (preg_match('/\bmutation\b/i', $query)) {
-                throw new ToolCallException('query_graphql does not run mutations. Use execute_graphql.');
+                throw new ToolCallException('found_query_graphql does not run mutations. Use found_execute_graphql.');
             }
 
             return $this->execute($query, $schema, $variables);
         });
     }
 
-    #[McpTool(name: 'execute_graphql', description: 'Execute a GraphQL query or mutation.', annotations: new ToolAnnotations(destructiveHint: true))]
-    #[ToolMeta(category: 'graphql', minScope: 'full', dangerous: true)]
+    #[McpTool(name: 'found_execute_graphql', description: 'Execute a GraphQL query or mutation.', annotations: new ToolAnnotations(destructiveHint: true))]
+    #[ToolMeta(category: 'graphql', dangerous: true)]
+    #[RequiresAdmin]
     public function executeGraphql(string $query, ?string $schema = null, #[Schema(type: 'object', additionalProperties: true)] ?array $variables = null): array
     {
-        return Activity::run('execute_graphql', fn () => $this->execute($query, $schema, $variables));
+        return Activity::run('found_execute_graphql', fn () => $this->execute($query, $schema, $variables));
     }
 
-    #[McpTool(name: 'list_graphql_tokens', description: 'List GraphQL API tokens and the schema each one uses.', annotations: new ToolAnnotations(readOnlyHint: true, idempotentHint: true))]
-    #[ToolMeta(category: 'graphql', minScope: 'full')]
+    #[McpTool(name: 'found_list_graphql_tokens', description: 'List GraphQL API tokens and the schema each one uses.', annotations: new ToolAnnotations(readOnlyHint: true, idempotentHint: true))]
+    #[ToolMeta(category: 'graphql')]
+    #[RequiresAdmin]
     public function listGraphqlTokens(): array
     {
-        return Activity::run('list_graphql_tokens', static function () {
+        return Activity::run('found_list_graphql_tokens', static function () {
             $tokens = [];
             foreach (\Craft::$app->getGql()->getTokens() as $token) {
                 $tokens[] = [

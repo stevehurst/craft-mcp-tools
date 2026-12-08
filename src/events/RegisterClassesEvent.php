@@ -1,6 +1,6 @@
 <?php
 
-namespace rewish\craft\mcp\events;
+namespace foundbrand\mcptools\events;
 
 use yii\base\Event;
 

@@ -9,9 +9,9 @@
 {% endset %}
 
 {% block content %}
-  {% include "craft-mcp/_includes/ui" %}
+  {% include "found-mcp-tools/_includes/ui" %}
   <div class="mcp">
-    <p class="mcp-intro">Hidden tools stay out of the agent’s list. Writes also need the switch in Settings.</p>
+    <p class="mcp-intro">Hidden tools stay out of the agent’s list. Writes also need the switch in Settings. Craft hides read, write, and admin tools based on the connected user’s permissions and the access level they approved.</p>
     <section class="pane mcp-card mcp-tools">
       <div class="mcp-card-head">
         <h2>{{ tools|length }} tools</h2>
@@ -42,7 +42,7 @@
               </td>
               <td>
                 <div class="mcp-tool-meta">
-                  <span class="mcp-tag">{{ tool.minScope }}</span>
+                  <span class="mcp-tag">{{ tool.access }}</span>
                   {% if tool.dangerous %}<span class="mcp-pill is-warn">write</span>{% endif %}
                 </div>
               </td>
@@ -59,8 +59,8 @@
                 {% if canManage and tool.available %}
                   <form method="post">
                     {{ csrfInput() }}
-                    {{ actionInput('craft-mcp/cp/toggle-tool') }}
-                    {{ hiddenInput('tool', tool.name) }}
+                    {{ actionInput('found-mcp-tools/cp/toggle-tool') }}
+                    {{ hiddenInput('tool', tool.handle) }}
                     <button class="mcp-toggle" type="submit">{{ tool.exposed ? 'Hide' : 'Show' }}</button>
                   </form>
                 {% endif %}

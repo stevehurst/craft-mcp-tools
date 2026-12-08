@@ -1,13 +1,12 @@
 <?php
 
-namespace rewish\craft\mcp\records;
+namespace foundbrand\mcptools\records;
 
 use craft\db\ActiveRecord;
 
 /**
  * @property int         $id
  * @property null|int    $userId
- * @property null|int    $tokenId
  * @property string      $tool
  * @property string      $transport
  * @property bool        $success
@@ -18,6 +17,6 @@ class ActivityRecord extends ActiveRecord
 {
     public static function tableName(): string
     {
-        return '{{%craftmcp_activity}}';
+        return '{{%foundmcptools_activity}}';
     }
 }
