@@ -19,12 +19,12 @@ final class OptionalTools
             || \Craft::$app->getPlugins()->isPluginInstalled('calendar');
     }
 
-    #[McpTool(name: 'found_list_freeform_submissions', description: 'List recent Freeform submissions when Freeform is installed.', annotations: new ToolAnnotations(readOnlyHint: true))]
+    #[McpTool(name: 'craft_list_freeform_submissions', description: 'List recent Freeform submissions when Freeform is installed.', annotations: new ToolAnnotations(readOnlyHint: true))]
     #[ToolMeta(category: 'freeform')]
     #[RequiresPermission('accessPlugin-freeform')]
     public function listFreeformSubmissions(int $limit = 25): array
     {
-        return Activity::run('found_list_freeform_submissions', static function () use ($limit) {
+        return Activity::run('craft_list_freeform_submissions', static function () use ($limit) {
             if (!\Craft::$app->getPlugins()->isPluginInstalled('freeform') || !class_exists(Submission::class)) {
                 return ['available' => false, 'submissions' => []];
             }
@@ -44,11 +44,11 @@ final class OptionalTools
         });
     }
 
-    #[McpTool(name: 'found_list_calendar_events', description: 'List upcoming Calendar events when Calendar is installed.', annotations: new ToolAnnotations(readOnlyHint: true))]
+    #[McpTool(name: 'craft_list_calendar_events', description: 'List upcoming Calendar events when Calendar is installed.', annotations: new ToolAnnotations(readOnlyHint: true))]
     #[ToolMeta(category: 'calendar')]
     public function listCalendarEvents(int $limit = 25): array
     {
-        return Activity::run('found_list_calendar_events', static function () use ($limit) {
+        return Activity::run('craft_list_calendar_events', static function () use ($limit) {
             if (!\Craft::$app->getPlugins()->isPluginInstalled('calendar') || !class_exists(Event::class)) {
                 return ['available' => false, 'events' => []];
             }

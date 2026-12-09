@@ -9,7 +9,7 @@ class Settings extends Model
     /** When false, none of this plugin's tools, prompts, or resources are offered on Craft's MCP server. */
     public bool $enabled = true;
 
-    /** @var list<string> Tool names (without the found_ prefix) to hide. */
+    /** @var list<string> Tool names (without the craft_ prefix) to hide. */
     public array $disabledTools = [];
 
     /** @var list<string> */
@@ -26,7 +26,7 @@ class Settings extends Model
 
     public string $entryWriteMode = 'draft';
 
-    /** Largest file found_upload_asset accepts, from a URL or base64, in bytes. Default 20 MB. */
+    /** Largest file craft_upload_asset accepts, from a URL or base64, in bytes. Default 20 MB. */
     public int $assetUploadMaxBytes = 20971520;
 
     /** Extra guidance appended to the instructions Craft's MCP server sends on connect. */

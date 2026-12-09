@@ -36,7 +36,7 @@ final readonly class CurlTransport
             \CURLOPT_PROXY => '',
             \CURLOPT_CONNECTTIMEOUT => self::CONNECT_TIMEOUT_SECONDS,
             \CURLOPT_TIMEOUT => self::TIMEOUT_SECONDS,
-            \CURLOPT_USERAGENT => 'Found MCP Tools (found_upload_asset)',
+            \CURLOPT_USERAGENT => 'Found MCP Tools (craft_upload_asset)',
             \CURLOPT_WRITEFUNCTION => static function (\CurlHandle $handle, string $chunk) use ($body): int {
                 $body->append($chunk);
 

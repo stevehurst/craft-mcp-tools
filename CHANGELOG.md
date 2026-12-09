@@ -1,5 +1,10 @@
 # Release Notes for Found MCP Tools
 
+## 2.1.0 - 2026-12-09
+
+### Changed
+- Tool and prompt names now use the `craft_` prefix instead of `found_` (e.g. `craft_list_entries`), so agents read them as Craft tools. Resource URIs stay on `found://`, because Craft’s own resources use `craft://`. Saved `disabledTools` settings are stored without a prefix, so they carry over.
+
 ## 2.0.1 - 2026-12-09
 
 ### Fixed

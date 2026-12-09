@@ -8,7 +8,7 @@
 {% block content %}
   {% include "found-mcp-tools/_includes/ui" %}
   <div class="mcp">
-    <p class="mcp-intro">Found MCP Tools adds <code>found_*</code> tools, prompts, and resources to Craft’s built-in MCP server. Craft handles connecting, sign-in, and access levels. Writes land as drafts you can review before they go live.</p>
+    <p class="mcp-intro">Found MCP Tools adds <code>craft_*</code> tools, prompts, and resources to Craft’s built-in MCP server. Craft handles connecting, sign-in, and access levels. Writes land as drafts you can review before they go live.</p>
 
     {% if not checklist.ready %}
       <section class="pane mcp-card">
@@ -36,7 +36,7 @@
             <li>
               <span class="mcp-check {{ checklist.activity ? 'is-done' : '' }}"></span>
               <span>
-                {% if checklist.activity %}First tool call recorded{% else %}Connect a client to Craft’s MCP server and call a <code>found_*</code> tool{% endif %}
+                {% if checklist.activity %}First tool call recorded{% else %}Connect a client to Craft’s MCP server and call a <code>craft_*</code> tool{% endif %}
               </span>
             </li>
           </ul>

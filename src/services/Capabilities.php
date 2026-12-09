@@ -92,7 +92,7 @@ final class Capabilities
     }
 
     /**
-     * Every tool this plugin ships, for the control panel and found_list_mcp_tools.
+     * Every tool this plugin ships, for the control panel and craft_list_mcp_tools.
      *
      * @return list<array<string, mixed>>
      */

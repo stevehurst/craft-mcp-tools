@@ -36,11 +36,11 @@ use yii\base\Model;
 
 final class ContentTools
 {
-    #[McpTool(name: 'found_list_volumes', description: 'List asset volumes.', annotations: new ToolAnnotations(readOnlyHint: true, idempotentHint: true))]
+    #[McpTool(name: 'craft_list_volumes', description: 'List asset volumes.', annotations: new ToolAnnotations(readOnlyHint: true, idempotentHint: true))]
     #[ToolMeta(category: 'content')]
     public function listVolumes(): array
     {
-        return Activity::run('found_list_volumes', static function () {
+        return Activity::run('craft_list_volumes', static function () {
             $volumes = [];
             foreach (\Craft::$app->getVolumes()->getAllVolumes() as $volume) {
                 $volumes[] = ['id' => $volume->id, 'handle' => $volume->handle, 'name' => $volume->name];
@@ -50,11 +50,11 @@ final class ContentTools
         });
     }
 
-    #[McpTool(name: 'found_list_asset_folders', description: 'List folders in a volume.', annotations: new ToolAnnotations(readOnlyHint: true, idempotentHint: true))]
+    #[McpTool(name: 'craft_list_asset_folders', description: 'List folders in a volume.', annotations: new ToolAnnotations(readOnlyHint: true, idempotentHint: true))]
     #[ToolMeta(category: 'content')]
     public function listAssetFolders(string $volume): array
     {
-        return Activity::run('found_list_asset_folders', static function () use ($volume) {
+        return Activity::run('craft_list_asset_folders', static function () use ($volume) {
             $model = \Craft::$app->getVolumes()->getVolumeByHandle($volume);
             if ($model === null) {
                 throw new ToolCallException("Unknown volume {$volume}.");
@@ -72,11 +72,11 @@ final class ContentTools
         });
     }
 
-    #[McpTool(name: 'found_list_assets', description: 'List assets by volume, folder id, filename, or kind.', annotations: new ToolAnnotations(readOnlyHint: true, idempotentHint: true))]
+    #[McpTool(name: 'craft_list_assets', description: 'List assets by volume, folder id, filename, or kind.', annotations: new ToolAnnotations(readOnlyHint: true, idempotentHint: true))]
     #[ToolMeta(category: 'content')]
     public function listAssets(?string $volume = null, ?int $folderId = null, ?string $filename = null, ?string $kind = null, int $limit = 25, int $offset = 0): array
     {
-        return Activity::run('found_list_assets', function () use ($volume, $folderId, $filename, $kind, $limit, $offset) {
+        return Activity::run('craft_list_assets', function () use ($volume, $folderId, $filename, $kind, $limit, $offset) {
             $limit = Page::limit($limit);
             $offset = Page::offset($offset);
             $query = Asset::find()->limit($limit)->offset($offset);
@@ -99,11 +99,11 @@ final class ContentTools
         });
     }
 
-    #[McpTool(name: 'found_get_asset', description: 'Get one asset by id.', annotations: new ToolAnnotations(readOnlyHint: true, idempotentHint: true))]
+    #[McpTool(name: 'craft_get_asset', description: 'Get one asset by id.', annotations: new ToolAnnotations(readOnlyHint: true, idempotentHint: true))]
     #[ToolMeta(category: 'content')]
     public function getAsset(int $id): array
     {
-        return Activity::run('found_get_asset', function () use ($id) {
+        return Activity::run('craft_get_asset', function () use ($id) {
             $asset = Asset::find()->id($id)->one();
             if (!$asset instanceof Asset) {
                 throw new ToolCallException('No asset matched.');
@@ -113,11 +113,11 @@ final class ContentTools
         });
     }
 
-    #[McpTool(name: 'found_upload_asset', description: 'Upload a file into a volume. Pass exactly one of url (a file on the public internet, fetched over https by the server: no redirects, no private or internal addresses) or base64 (a small file, optionally as a data: URI). Both are capped by the assetUploadMaxBytes setting. folder is a path in the volume such as "blog/2026" (omitted: the volume root; missing folders are created); folderId is the alternative. Returns the asset and its natural key {volume, path, filename}.', annotations: new ToolAnnotations(destructiveHint: true, openWorldHint: true))]
+    #[McpTool(name: 'craft_upload_asset', description: 'Upload a file into a volume. Pass exactly one of url (a file on the public internet, fetched over https by the server: no redirects, no private or internal addresses) or base64 (a small file, optionally as a data: URI). Both are capped by the assetUploadMaxBytes setting. folder is a path in the volume such as "blog/2026" (omitted: the volume root; missing folders are created); folderId is the alternative. Returns the asset and its natural key {volume, path, filename}.', annotations: new ToolAnnotations(destructiveHint: true, openWorldHint: true))]
     #[ToolMeta(category: 'content', dangerous: true)]
     public function uploadAsset(string $volume, string $filename, ?string $url = null, ?string $base64 = null, ?int $folderId = null, ?string $folder = null, ?string $title = null, ?string $alt = null): array
     {
-        return Activity::run('found_upload_asset', function () use ($volume, $filename, $url, $base64, $folderId, $folder, $title, $alt) {
+        return Activity::run('craft_upload_asset', function () use ($volume, $filename, $url, $base64, $folderId, $folder, $title, $alt) {
             $model = $this->volume($volume);
             if ($folderId !== null && $folder !== null) {
                 throw new ToolCallException('Pass either folder (a path) or folderId, not both.');
@@ -173,11 +173,11 @@ final class ContentTools
         });
     }
 
-    #[McpTool(name: 'found_update_asset', description: 'Update an asset: title, alt text, rename the file (newFilename), or move it to another folder in the same volume (newFolder, a path; "" for the root). Address it by id, or by volume + folder + filename. Only supplied values change; the file contents cannot be replaced.', annotations: new ToolAnnotations(destructiveHint: true))]
+    #[McpTool(name: 'craft_update_asset', description: 'Update an asset: title, alt text, rename the file (newFilename), or move it to another folder in the same volume (newFolder, a path; "" for the root). Address it by id, or by volume + folder + filename. Only supplied values change; the file contents cannot be replaced.', annotations: new ToolAnnotations(destructiveHint: true))]
     #[ToolMeta(category: 'content', dangerous: true)]
     public function updateAsset(?int $id = null, ?string $volume = null, ?string $folder = null, ?string $filename = null, ?string $title = null, ?string $alt = null, ?string $newFilename = null, ?string $newFolder = null): array
     {
-        return Activity::run('found_update_asset', function () use ($id, $volume, $folder, $filename, $title, $alt, $newFilename, $newFolder) {
+        return Activity::run('craft_update_asset', function () use ($id, $volume, $folder, $filename, $title, $alt, $newFilename, $newFolder) {
             $asset = $this->findAsset($id, $volume, $folder, $filename);
             ElementAuth::assertCanSave($asset);
             if ($title !== null) {
@@ -203,11 +203,11 @@ final class ContentTools
         });
     }
 
-    #[McpTool(name: 'found_delete_asset', description: 'Move an asset to the trash (restorable in the control panel). Address it by id, or by volume + folder + filename.', annotations: new ToolAnnotations(destructiveHint: true))]
+    #[McpTool(name: 'craft_delete_asset', description: 'Move an asset to the trash (restorable in the control panel). Address it by id, or by volume + folder + filename.', annotations: new ToolAnnotations(destructiveHint: true))]
     #[ToolMeta(category: 'content', dangerous: true)]
     public function deleteAsset(?int $id = null, ?string $volume = null, ?string $folder = null, ?string $filename = null): array
     {
-        return Activity::run('found_delete_asset', function () use ($id, $volume, $folder, $filename) {
+        return Activity::run('craft_delete_asset', function () use ($id, $volume, $folder, $filename) {
             $asset = $this->findAsset($id, $volume, $folder, $filename);
             ElementAuth::assertCanDelete($asset);
             if (!\Craft::$app->getElements()->deleteElement($asset)) {
@@ -218,11 +218,11 @@ final class ContentTools
         });
     }
 
-    #[McpTool(name: 'found_list_categories', description: 'List categories in a group.', annotations: new ToolAnnotations(readOnlyHint: true, idempotentHint: true))]
+    #[McpTool(name: 'craft_list_categories', description: 'List categories in a group.', annotations: new ToolAnnotations(readOnlyHint: true, idempotentHint: true))]
     #[ToolMeta(category: 'content')]
     public function listCategories(?string $group = null, int $limit = 50): array
     {
-        return Activity::run('found_list_categories', static function () use ($group, $limit) {
+        return Activity::run('craft_list_categories', static function () use ($group, $limit) {
             $query = Category::find()->limit(Page::limit($limit, 200));
             if ($group) {
                 $query->group($group);
@@ -241,11 +241,11 @@ final class ContentTools
         });
     }
 
-    #[McpTool(name: 'found_create_category', description: 'Create a category in a group.', annotations: new ToolAnnotations(destructiveHint: true))]
+    #[McpTool(name: 'craft_create_category', description: 'Create a category in a group.', annotations: new ToolAnnotations(destructiveHint: true))]
     #[ToolMeta(category: 'content', dangerous: true)]
     public function createCategory(string $group, string $title, ?string $slug = null): array
     {
-        return Activity::run('found_create_category', static function () use ($group, $title, $slug) {
+        return Activity::run('craft_create_category', static function () use ($group, $title, $slug) {
             $model = \Craft::$app->getCategories()->getGroupByHandle($group);
             if ($model === null) {
                 throw new ToolCallException("Unknown category group {$group}.");
@@ -264,11 +264,11 @@ final class ContentTools
         });
     }
 
-    #[McpTool(name: 'found_list_tags', description: 'List tags in a group.', annotations: new ToolAnnotations(readOnlyHint: true, idempotentHint: true))]
+    #[McpTool(name: 'craft_list_tags', description: 'List tags in a group.', annotations: new ToolAnnotations(readOnlyHint: true, idempotentHint: true))]
     #[ToolMeta(category: 'content')]
     public function listTags(?string $group = null, int $limit = 50): array
     {
-        return Activity::run('found_list_tags', static function () use ($group, $limit) {
+        return Activity::run('craft_list_tags', static function () use ($group, $limit) {
             $query = Tag::find()->limit(Page::limit($limit, 200));
             if ($group) {
                 $query->group($group);
@@ -282,11 +282,11 @@ final class ContentTools
         });
     }
 
-    #[McpTool(name: 'found_create_tag', description: 'Create a tag in a group.', annotations: new ToolAnnotations(destructiveHint: true))]
+    #[McpTool(name: 'craft_create_tag', description: 'Create a tag in a group.', annotations: new ToolAnnotations(destructiveHint: true))]
     #[ToolMeta(category: 'content', dangerous: true)]
     public function createTag(string $group, string $title): array
     {
-        return Activity::run('found_create_tag', static function () use ($group, $title) {
+        return Activity::run('craft_create_tag', static function () use ($group, $title) {
             $model = \Craft::$app->getTags()->getTagGroupByHandle($group);
             if ($model === null) {
                 throw new ToolCallException("Unknown tag group {$group}.");
@@ -302,12 +302,12 @@ final class ContentTools
         });
     }
 
-    #[McpTool(name: 'found_list_users', description: 'List users by group handle, status, or email.', annotations: new ToolAnnotations(readOnlyHint: true, idempotentHint: true))]
+    #[McpTool(name: 'craft_list_users', description: 'List users by group handle, status, or email.', annotations: new ToolAnnotations(readOnlyHint: true, idempotentHint: true))]
     #[ToolMeta(category: 'content')]
     #[RequiresPermission('viewUsers')]
     public function listUsers(?string $group = null, ?string $status = null, ?string $email = null, int $limit = 25): array
     {
-        return Activity::run('found_list_users', static function () use ($group, $status, $email, $limit) {
+        return Activity::run('craft_list_users', static function () use ($group, $status, $email, $limit) {
             $query = User::find()->limit(Page::limit($limit));
             if ($group) {
                 $query->group($group);
@@ -334,12 +334,12 @@ final class ContentTools
         });
     }
 
-    #[McpTool(name: 'found_create_user', description: 'Create a pending user: they cannot sign in until they activate the account, or found_set_user_status makes it active. No activation email is sent unless sendActivationEmail is true. Never creates an admin. groups are user group handles (Craft Pro). Requires an admin Craft user and Full access.', annotations: new ToolAnnotations(destructiveHint: true))]
+    #[McpTool(name: 'craft_create_user', description: 'Create a pending user: they cannot sign in until they activate the account, or craft_set_user_status makes it active. No activation email is sent unless sendActivationEmail is true. Never creates an admin. groups are user group handles (Craft Pro). Requires an admin Craft user and Full access.', annotations: new ToolAnnotations(destructiveHint: true))]
     #[ToolMeta(category: 'content', dangerous: true)]
     #[RequiresAdmin]
     public function createUser(string $email, ?string $username = null, ?string $firstName = null, ?string $lastName = null, #[Schema(type: 'array', items: ['type' => 'string'])] ?array $groups = null, bool $sendActivationEmail = false): array
     {
-        return Activity::run('found_create_user', function () use ($email, $username, $firstName, $lastName, $groups, $sendActivationEmail) {
+        return Activity::run('craft_create_user', function () use ($email, $username, $firstName, $lastName, $groups, $sendActivationEmail) {
             $this->assertAdminCaller();
             $users = \Craft::$app->getUsers();
             $edition = \Craft::$app->edition;
@@ -364,12 +364,12 @@ final class ContentTools
         });
     }
 
-    #[McpTool(name: 'found_update_user', description: 'Change a user\'s first name, last name, or groups. groups is the complete set and replaces the current one ([] removes every group). Admin accounts and the account this connection acts as are refused; email and password are never changed here. Requires an admin Craft user and Full access.', annotations: new ToolAnnotations(destructiveHint: true))]
+    #[McpTool(name: 'craft_update_user', description: 'Change a user\'s first name, last name, or groups. groups is the complete set and replaces the current one ([] removes every group). Admin accounts and the account this connection acts as are refused; email and password are never changed here. Requires an admin Craft user and Full access.', annotations: new ToolAnnotations(destructiveHint: true))]
     #[ToolMeta(category: 'content', dangerous: true)]
     #[RequiresAdmin]
     public function updateUser(string $user, ?string $firstName = null, ?string $lastName = null, #[Schema(type: 'array', items: ['type' => 'string'])] ?array $groups = null): array
     {
-        return Activity::run('found_update_user', function () use ($user, $firstName, $lastName, $groups) {
+        return Activity::run('craft_update_user', function () use ($user, $firstName, $lastName, $groups) {
             $this->assertAdminCaller();
             $target = $this->findUser($user);
             $groupIds = $this->groupIds($groups);
@@ -396,12 +396,12 @@ final class ContentTools
         });
     }
 
-    #[McpTool(name: 'found_set_user_status', description: 'Set a user\'s status: "active" activates a pending account or lifts a suspension, "suspended" stops sign-in but keeps the account, "inactive" deactivates it. Admin accounts and the account this connection acts as are refused. Requires an admin Craft user and Full access.', annotations: new ToolAnnotations(destructiveHint: true, idempotentHint: true))]
+    #[McpTool(name: 'craft_set_user_status', description: 'Set a user\'s status: "active" activates a pending account or lifts a suspension, "suspended" stops sign-in but keeps the account, "inactive" deactivates it. Admin accounts and the account this connection acts as are refused. Requires an admin Craft user and Full access.', annotations: new ToolAnnotations(destructiveHint: true, idempotentHint: true))]
     #[ToolMeta(category: 'content', dangerous: true)]
     #[RequiresAdmin]
     public function setUserStatus(string $user, #[Schema(enum: ['active', 'suspended', 'inactive'])] string $status): array
     {
-        return Activity::run('found_set_user_status', function () use ($user, $status) {
+        return Activity::run('craft_set_user_status', function () use ($user, $status) {
             $this->assertAdminCaller();
             $target = $this->findUser($user);
             $users = \Craft::$app->getUsers();
@@ -421,12 +421,12 @@ final class ContentTools
         });
     }
 
-    #[McpTool(name: 'found_list_globals', description: 'List global sets and their field values.', annotations: new ToolAnnotations(readOnlyHint: true, idempotentHint: true))]
+    #[McpTool(name: 'craft_list_globals', description: 'List global sets and their field values.', annotations: new ToolAnnotations(readOnlyHint: true, idempotentHint: true))]
     #[ToolMeta(category: 'content')]
     #[RequiresAdmin]
     public function listGlobals(?string $site = null): array
     {
-        return Activity::run('found_list_globals', function () use ($site) {
+        return Activity::run('craft_list_globals', function () use ($site) {
             $sets = [];
             foreach (\Craft::$app->getGlobals()->getAllSets() as $set) {
                 if ($site) {
@@ -446,11 +446,11 @@ final class ContentTools
         });
     }
 
-    #[McpTool(name: 'found_update_global_set', description: 'Update field values on a global set.', annotations: new ToolAnnotations(destructiveHint: true))]
+    #[McpTool(name: 'craft_update_global_set', description: 'Update field values on a global set.', annotations: new ToolAnnotations(destructiveHint: true))]
     #[ToolMeta(category: 'content', dangerous: true)]
     public function updateGlobalSet(string $handle, #[Schema(type: 'object', additionalProperties: true)] array $fields, ?string $site = null): array
     {
-        return Activity::run('found_update_global_set', static function () use ($handle, $fields, $site) {
+        return Activity::run('craft_update_global_set', static function () use ($handle, $fields, $site) {
             $set = \Craft::$app->getGlobals()->getSetByHandle($handle);
             if (!$set instanceof GlobalSet) {
                 throw new ToolCallException("Unknown global set {$handle}.");
@@ -543,7 +543,7 @@ final class ContentTools
                 : Asset::find()->volume($volume)->folderId($target->id)->filename($filename)->status(null)->one();
         }
 
-        return $asset instanceof Asset ? $asset : throw new ToolCallException('No asset matched. Use found_list_assets to find it.');
+        return $asset instanceof Asset ? $asset : throw new ToolCallException('No asset matched. Use craft_list_assets to find it.');
     }
 
     /**
@@ -594,7 +594,7 @@ final class ContentTools
     {
         $target = User::find()->status(null)->username($usernameOrEmail)->one()
             ?? User::find()->status(null)->email($usernameOrEmail)->one()
-            ?? throw new ToolCallException("User '{$usernameOrEmail}' not found. Use found_list_users to find the username.");
+            ?? throw new ToolCallException("User '{$usernameOrEmail}' not found. Use craft_list_users to find the username.");
 
         UserWriteRules::assertMayChange((string) $target->username, (bool) $target->admin, (int) $target->id, CallContext::userId());
 

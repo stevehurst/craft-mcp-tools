@@ -19,12 +19,12 @@ final class TinkerTools
         return McpTools::settings()->enableTinker && class_exists(Configuration::class);
     }
 
-    #[McpTool(name: 'found_tinker', description: 'Execute PHP inside this Craft process. Off unless enableTinker is on and psy/psysh is installed.', annotations: new ToolAnnotations(destructiveHint: true))]
+    #[McpTool(name: 'craft_tinker', description: 'Execute PHP inside this Craft process. Off unless enableTinker is on and psy/psysh is installed.', annotations: new ToolAnnotations(destructiveHint: true))]
     #[ToolMeta(category: 'debug', dangerous: true)]
     #[RequiresAdmin]
-    public function found_tinker(string $code): array
+    public function craft_tinker(string $code): array
     {
-        return Activity::run('found_tinker', static function () use ($code) {
+        return Activity::run('craft_tinker', static function () use ($code) {
             if (!self::isAvailable()) {
                 throw new ToolCallException('Tinker is off. Install psy/psysh and turn on enableTinker.');
             }

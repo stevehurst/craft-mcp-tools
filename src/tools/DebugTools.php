@@ -12,11 +12,11 @@ use foundbrand\mcptools\support\SqlGuard;
 
 final class DebugTools
 {
-    #[McpTool(name: 'found_get_queue_jobs', description: 'List queue jobs waiting, reserved, or failed.', annotations: new ToolAnnotations(readOnlyHint: true))]
+    #[McpTool(name: 'craft_get_queue_jobs', description: 'List queue jobs waiting, reserved, or failed.', annotations: new ToolAnnotations(readOnlyHint: true))]
     #[ToolMeta(category: 'debug')]
     public function getQueueJobs(int $limit = 25): array
     {
-        return Activity::run('found_get_queue_jobs', static function () use ($limit) {
+        return Activity::run('craft_get_queue_jobs', static function () use ($limit) {
             $queue = \Craft::$app->getQueue();
             $jobs = method_exists($queue, 'getJobInfo') ? $queue->getJobInfo(max(1, min($limit, 100))) : [];
 
@@ -28,12 +28,12 @@ final class DebugTools
         });
     }
 
-    #[McpTool(name: 'found_get_project_config_diff', description: 'Summarize project config changes that are not applied yet.', annotations: new ToolAnnotations(readOnlyHint: true))]
+    #[McpTool(name: 'craft_get_project_config_diff', description: 'Summarize project config changes that are not applied yet.', annotations: new ToolAnnotations(readOnlyHint: true))]
     #[ToolMeta(category: 'debug')]
     #[RequiresAdmin]
     public function getProjectConfigDiff(): array
     {
-        return Activity::run('found_get_project_config_diff', static function () {
+        return Activity::run('craft_get_project_config_diff', static function () {
             $projectConfig = \Craft::$app->getProjectConfig();
 
             return [
@@ -43,11 +43,11 @@ final class DebugTools
         });
     }
 
-    #[McpTool(name: 'found_get_deprecations', description: 'List recent deprecation warnings.', annotations: new ToolAnnotations(readOnlyHint: true))]
+    #[McpTool(name: 'craft_get_deprecations', description: 'List recent deprecation warnings.', annotations: new ToolAnnotations(readOnlyHint: true))]
     #[ToolMeta(category: 'debug')]
     public function getDeprecations(int $limit = 20): array
     {
-        return Activity::run('found_get_deprecations', static function () use ($limit) {
+        return Activity::run('craft_get_deprecations', static function () use ($limit) {
             $logs = \Craft::$app->getDeprecator()->getLogs(max(1, min($limit, 100)));
             $rows = [];
             foreach ($logs as $log) {
@@ -64,12 +64,12 @@ final class DebugTools
         });
     }
 
-    #[McpTool(name: 'found_explain_query', description: 'Run EXPLAIN on a single SELECT.', annotations: new ToolAnnotations(readOnlyHint: true))]
+    #[McpTool(name: 'craft_explain_query', description: 'Run EXPLAIN on a single SELECT.', annotations: new ToolAnnotations(readOnlyHint: true))]
     #[ToolMeta(category: 'debug')]
     #[RequiresAdmin]
     public function explainQuery(string $sql): array
     {
-        return Activity::run('found_explain_query', static function () use ($sql) {
+        return Activity::run('craft_explain_query', static function () use ($sql) {
             try {
                 $safe = SqlGuard::select($sql, 1);
             } catch (\Throwable $e) {
@@ -82,12 +82,12 @@ final class DebugTools
         });
     }
 
-    #[McpTool(name: 'found_get_environment', description: 'PHP and OS environment details. Secret-looking values are redacted.', annotations: new ToolAnnotations(readOnlyHint: true, idempotentHint: true))]
+    #[McpTool(name: 'craft_get_environment', description: 'PHP and OS environment details. Secret-looking values are redacted.', annotations: new ToolAnnotations(readOnlyHint: true, idempotentHint: true))]
     #[ToolMeta(category: 'debug')]
     #[RequiresAdmin]
     public function getEnvironment(): array
     {
-        return Activity::run('found_get_environment', static fn () => [
+        return Activity::run('craft_get_environment', static fn () => [
             'php' => \PHP_VERSION,
             'sapi' => \PHP_SAPI,
             'os' => \PHP_OS_FAMILY,
@@ -98,12 +98,12 @@ final class DebugTools
         ]);
     }
 
-    #[McpTool(name: 'found_list_event_handlers', description: 'List Yii event names registered on the Craft app and its main services, with listener counts.', annotations: new ToolAnnotations(readOnlyHint: true))]
+    #[McpTool(name: 'craft_list_event_handlers', description: 'List Yii event names registered on the Craft app and its main services, with listener counts.', annotations: new ToolAnnotations(readOnlyHint: true))]
     #[ToolMeta(category: 'debug')]
     #[RequiresAdmin]
     public function listEventHandlers(): array
     {
-        return Activity::run('found_list_event_handlers', function () {
+        return Activity::run('craft_list_event_handlers', function () {
             $targets = [
                 'app' => \Craft::$app,
                 'elements' => \Craft::$app->getElements(),

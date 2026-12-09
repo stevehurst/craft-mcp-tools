@@ -9,11 +9,11 @@ use foundbrand\mcptools\services\Activity;
 
 final class SchemaTools
 {
-    #[McpTool(name: 'found_list_sections', description: 'List sections with their entry types and URI format.', annotations: new ToolAnnotations(readOnlyHint: true, idempotentHint: true))]
+    #[McpTool(name: 'craft_list_sections', description: 'List sections with their entry types and URI format.', annotations: new ToolAnnotations(readOnlyHint: true, idempotentHint: true))]
     #[ToolMeta(category: 'schema')]
     public function listSections(): array
     {
-        return Activity::run('found_list_sections', static function () {
+        return Activity::run('craft_list_sections', static function () {
             $sections = [];
             foreach (\Craft::$app->getEntries()->getAllSections() as $section) {
                 $types = [];
@@ -32,11 +32,11 @@ final class SchemaTools
         });
     }
 
-    #[McpTool(name: 'found_list_fields', description: 'List custom fields with their type and group.', annotations: new ToolAnnotations(readOnlyHint: true, idempotentHint: true))]
+    #[McpTool(name: 'craft_list_fields', description: 'List custom fields with their type and group.', annotations: new ToolAnnotations(readOnlyHint: true, idempotentHint: true))]
     #[ToolMeta(category: 'schema')]
     public function listFields(): array
     {
-        return Activity::run('found_list_fields', static function () {
+        return Activity::run('craft_list_fields', static function () {
             $fields = [];
             foreach (\Craft::$app->getFields()->getAllFields() as $field) {
                 $fields[] = [
@@ -52,11 +52,11 @@ final class SchemaTools
         });
     }
 
-    #[McpTool(name: 'found_list_plugins', description: 'List installed plugins with handle, name, version, and enabled state.', annotations: new ToolAnnotations(readOnlyHint: true, idempotentHint: true))]
+    #[McpTool(name: 'craft_list_plugins', description: 'List installed plugins with handle, name, version, and enabled state.', annotations: new ToolAnnotations(readOnlyHint: true, idempotentHint: true))]
     #[ToolMeta(category: 'schema')]
     public function listPlugins(): array
     {
-        return Activity::run('found_list_plugins', static function () {
+        return Activity::run('craft_list_plugins', static function () {
             $plugins = [];
             foreach (\Craft::$app->getPlugins()->getAllPluginInfo() as $handle => $info) {
                 $plugins[] = [

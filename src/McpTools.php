@@ -22,7 +22,7 @@ use yii\base\Event;
 class McpTools extends BasePlugin
 {
     /** Every tool and prompt name this plugin registers starts with this. */
-    public const PREFIX = 'found_';
+    public const PREFIX = 'craft_';
 
     public const EVENT_REGISTER_TOOLS = 'registerTools';
 

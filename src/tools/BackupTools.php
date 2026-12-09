@@ -10,12 +10,12 @@ use foundbrand\mcptools\services\Activity;
 
 final class BackupTools
 {
-    #[McpTool(name: 'found_list_backups', description: 'List database backup files in storage/backups.', annotations: new ToolAnnotations(readOnlyHint: true))]
+    #[McpTool(name: 'craft_list_backups', description: 'List database backup files in storage/backups.', annotations: new ToolAnnotations(readOnlyHint: true))]
     #[ToolMeta(category: 'backup')]
     #[RequiresAdmin]
     public function listBackups(): array
     {
-        return Activity::run('found_list_backups', static function () {
+        return Activity::run('craft_list_backups', static function () {
             $dir = \Craft::$app->getPath()->getDbBackupPath();
             $files = glob($dir.'/*') ?: [];
             $rows = [];
@@ -34,12 +34,12 @@ final class BackupTools
         });
     }
 
-    #[McpTool(name: 'found_create_backup', description: 'Create a database backup in storage/backups.', annotations: new ToolAnnotations(destructiveHint: true))]
+    #[McpTool(name: 'craft_create_backup', description: 'Create a database backup in storage/backups.', annotations: new ToolAnnotations(destructiveHint: true))]
     #[ToolMeta(category: 'backup', dangerous: true)]
     #[RequiresAdmin]
     public function createBackup(): array
     {
-        return Activity::run('found_create_backup', static function () {
+        return Activity::run('craft_create_backup', static function () {
             $path = \Craft::$app->getDb()->backup();
 
             return ['success' => true, 'file' => basename($path)];

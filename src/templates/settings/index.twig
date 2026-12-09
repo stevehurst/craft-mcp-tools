@@ -22,7 +22,7 @@
       
       {{ forms.lightswitchField({
         label: 'Found tools enabled',
-        instructions: 'Offer this plugin’s found_* tools, prompts, and resources on Craft’s MCP server.',
+        instructions: 'Offer this plugin’s craft_* tools, prompts, and resources on Craft’s MCP server.',
         name: 'settings[enabled]',
         disabled: readOnly,
         on: settings.enabled,
@@ -69,7 +69,7 @@
         <h2>Server</h2>
         {{ forms.textField({
           label: 'Asset upload size limit',
-          instructions: 'Largest file found_upload_asset accepts (URL or base64). Stored in bytes; use a preset or type your own. Default 20 MB, minimum 1 KB.',
+          instructions: 'Largest file craft_upload_asset accepts (URL or base64). Stored in bytes; use a preset or type your own. Default 20 MB, minimum 1 KB.',
           id: 'settings-assetUploadMaxBytes',
           name: 'settings[assetUploadMaxBytes]',
           disabled: readOnly,
