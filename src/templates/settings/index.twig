@@ -2,12 +2,19 @@
 {% import "_includes/forms" as forms %}
 {% set title = "Settings" %}
 {% set selectedSubnavItem = "settings" %}
-{% set fullPageForm = true %}
+{% set fullPageForm = not readOnly %}
 
 {% block content %}
   {% include "found-mcp-tools/_includes/ui" %}
-  {{ actionInput('found-mcp-tools/cp/save-settings') }}
+  {% if not readOnly %}{{ actionInput('found-mcp-tools/cp/save-settings') }}{% endif %}
   <div class="mcp">
+    {% if readOnly %}
+      <div class="readable">
+        <blockquote class="note warning">
+          <p>Administrative changes are turned off in this environment (<code>allowAdminChanges</code>), so these settings can’t be saved here. Change them in a local or dev environment and deploy the project config, or override them per environment in <code>config/found-mcp-tools.php</code>.</p>
+        </blockquote>
+      </div>
+    {% endif %}
     <p class="mcp-intro">A <code>config/found-mcp-tools.php</code> file overrides these values where it exists. Production starts with writes and tinker turned off until you opt in. Connecting, sign-in, and access levels live in Craft’s own Settings → MCP.</p>
 
     <section class="pane mcp-settings">
@@ -17,6 +24,7 @@
         label: 'Found tools enabled',
         instructions: 'Offer this plugin’s found_* tools, prompts, and resources on Craft’s MCP server.',
         name: 'settings[enabled]',
+        disabled: readOnly,
         on: settings.enabled,
         first: true,
       }) }}
@@ -24,11 +32,13 @@
         label: 'Allow writes and other dangerous tools',
         instructions: 'Entry edits, uploads, SQL, GraphQL mutations, backups, and cache clearing.',
         name: 'settings[enableDangerousTools]',
+        disabled: readOnly,
         on: settings.enableDangerousTools,
       }) }}
       {{ forms.selectField({
         label: 'Entry write mode',
         name: 'settings[entryWriteMode]',
+        disabled: readOnly,
         value: settings.entryWriteMode,
         options: [
           { label: 'Draft, then review', value: 'draft' },
@@ -39,6 +49,7 @@
         label: 'Include preview URLs on entry writes',
         instructions: 'Adds a Craft preview-token link when the section has a URL. Null for sections without URLs.',
         name: 'settings[previewUrls]',
+        disabled: readOnly,
         on: settings.previewUrls,
       }) }}
     </section>
@@ -61,6 +72,7 @@
           instructions: 'Largest file found_upload_asset accepts (URL or base64). Stored in bytes; use a preset or type your own. Default 20 MB, minimum 1 KB.',
           id: 'settings-assetUploadMaxBytes',
           name: 'settings[assetUploadMaxBytes]',
+          disabled: readOnly,
           value: settings.assetUploadMaxBytes,
           type: 'number',
           min: 1024,
@@ -86,6 +98,7 @@
         {{ forms.lightswitchField({
           label: 'Allow tinker when psy/psysh is installed',
           name: 'settings[enableTinker]',
+          disabled: readOnly,
           on: settings.enableTinker,
         }) }}
         {{ forms.textField({
@@ -93,6 +106,7 @@
           instructions: 'How long preview links stay valid. Leave empty for Craft’s default. Stored in seconds.',
           id: 'settings-previewTokenDuration',
           name: 'settings[previewTokenDuration]',
+          disabled: readOnly,
           value: settings.previewTokenDuration,
           type: 'number',
           min: 60,
@@ -120,6 +134,7 @@
           instructions: 'Appended to the instructions Craft’s MCP server sends when a client connects.',
           first: true,
           name: 'settings[additionalInstructions]',
+          disabled: readOnly,
           value: settings.additionalInstructions,
           rows: 4,
         }) }}

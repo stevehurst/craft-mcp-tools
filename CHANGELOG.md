@@ -1,5 +1,10 @@
 # Release Notes for Found MCP Tools
 
+## 2.0.1 - 2026-12-09
+
+### Fixed
+- Saving settings no longer throws a server error when `allowAdminChanges` is off (e.g. production). The settings page is read-only there, the dashboard and Tools toggles are hidden, and direct save requests get a 403 explaining to change settings locally or in `config/found-mcp-tools.php`.
+
 ## 2.0.0 - 2026-12-08
 
 Forked from rewi.sh/craft-mcp as Found MCP Tools (`foundbrand/craft-mcp-tools`, handle `found-mcp-tools`).

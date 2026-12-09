@@ -9,10 +9,14 @@ use foundbrand\mcptools\McpTools;
 use foundbrand\mcptools\records\ActivityRecord;
 use foundbrand\mcptools\services\Capabilities;
 use foundbrand\mcptools\support\PreviewLinks;
+use yii\base\NotSupportedException;
+use yii\web\ForbiddenHttpException;
 use yii\web\Response;
 
 class CpController extends Controller
 {
+    private const READ_ONLY_MESSAGE = 'Settings are stored in project config, which can’t be changed in this environment. Change them locally and deploy, or override them in config/found-mcp-tools.php.';
+
     public function actionIndex(): Response
     {
         $this->requirePermission('found-mcp-tools:access');
@@ -45,7 +49,7 @@ class CpController extends Controller
             'craftMcpEnabled' => $craftMcp->enabled,
             'craftMcpUrl' => $craftMcp->enabled ? $craftMcp->url($craftMcp->route) : null,
             'craftMcpSettingsUrl' => UrlHelper::cpUrl('settings/mcp'),
-            'canManage' => \Craft::$app->getUser()->getIdentity()?->can('found-mcp-tools:manageSettings') ?? false,
+            'canManage' => $this->canManage(),
             'checklist' => $checklist,
         ]);
     }
@@ -54,6 +58,7 @@ class CpController extends Controller
     {
         $this->requirePostRequest();
         $this->requirePermission('found-mcp-tools:manageSettings');
+        $this->requireAdminChanges();
         $key = (string) $this->request->getRequiredBodyParam('key');
         $allowed = ['enabled', 'enableDangerousTools'];
         if (!\in_array($key, $allowed, true)) {
@@ -127,7 +132,7 @@ class CpController extends Controller
 
         return $this->renderTemplate('found-mcp-tools/tools/index', [
             'tools' => (new Capabilities())->catalog(),
-            'canManage' => \Craft::$app->getUser()->getIdentity()?->can('found-mcp-tools:manageSettings') ?? false,
+            'canManage' => $this->canManage(),
         ]);
     }
 
@@ -135,6 +140,7 @@ class CpController extends Controller
     {
         $this->requirePostRequest();
         $this->requirePermission('found-mcp-tools:manageSettings');
+        $this->requireAdminChanges();
         $name = (string) $this->request->getRequiredBodyParam('tool');
         $settings = McpTools::settings();
         $disabled = $settings->disabledTools;
@@ -165,6 +171,7 @@ class CpController extends Controller
 
         return $this->renderTemplate('found-mcp-tools/settings/index', [
             'settings' => McpTools::settings(),
+            'readOnly' => !$this->allowAdminChanges(),
         ]);
     }
 
@@ -172,6 +179,7 @@ class CpController extends Controller
     {
         $this->requirePostRequest();
         $this->requirePermission('found-mcp-tools:manageSettings');
+        $this->requireAdminChanges();
         $posted = (array) $this->request->getBodyParam('settings', []);
         $bools = ['enabled', 'enableDangerousTools', 'enableTinker', 'previewUrls'];
         foreach ($bools as $key) {
@@ -209,9 +217,38 @@ class CpController extends Controller
 
             return false;
         }
-        \Craft::$app->getPlugins()->savePluginSettings($plugin, $settings->toArray());
+        try {
+            \Craft::$app->getPlugins()->savePluginSettings($plugin, $settings->toArray());
+        } catch (NotSupportedException) {
+            // Project config is read-only (allowAdminChanges is off).
+            $this->setFailFlash(self::READ_ONLY_MESSAGE);
+
+            return false;
+        }
 
         return true;
+    }
+
+    /**
+     * Plugin settings live in project config, which is read-only when
+     * allowAdminChanges is off (typically production).
+     */
+    private function allowAdminChanges(): bool
+    {
+        return (bool) \Craft::$app->getConfig()->getGeneral()->allowAdminChanges;
+    }
+
+    private function canManage(): bool
+    {
+        return $this->allowAdminChanges()
+            && (\Craft::$app->getUser()->getIdentity()?->can('found-mcp-tools:manageSettings') ?? false);
+    }
+
+    private function requireAdminChanges(): void
+    {
+        if (!$this->allowAdminChanges()) {
+            throw new ForbiddenHttpException(self::READ_ONLY_MESSAGE);
+        }
     }
 
     private function callsToday(): int
