@@ -158,7 +158,7 @@ final class EntryTools
         });
     }
 
-    #[McpTool(name: 'craft_list_revisions', description: 'List saved revisions for an entry, newest first.', annotations: new ToolAnnotations(readOnlyHint: true, idempotentHint: true))]
+    #[McpTool(name: 'craft_list_revisions', description: 'List saved revisions for an entry, newest first. Pass a revisionNum to craft_revert_entry to restore one.', annotations: new ToolAnnotations(readOnlyHint: true, idempotentHint: true))]
     #[ToolMeta(category: 'content')]
     public function listRevisions(int $id, int $limit = 20): array
     {
@@ -175,6 +175,7 @@ final class EntryTools
                 $revisions[] = [
                     'id' => $revision->id,
                     'revisionId' => $revision->revisionId,
+                    'revisionNum' => $revision->revisionNum,
                     'title' => $revision->title,
                     'dateCreated' => $revision->dateCreated?->format(\DATE_ATOM),
                     'revisionNotes' => $revision->revisionNotes ?? null,
@@ -219,6 +220,13 @@ final class EntryTools
     public function publishEntry(int $id, ?string $site = null): array
     {
         return Activity::run('craft_publish_entry', fn () => $this->writer->publish($id, $site));
+    }
+
+    #[McpTool(name: 'craft_revert_entry', description: 'Restore an entry’s content from one of its revisions (see craft_list_revisions for revisionNum). Changes the live entry right away, like the control panel’s revert; Craft saves it as a new revision, so it can be undone.', annotations: new ToolAnnotations(destructiveHint: true))]
+    #[ToolMeta(category: 'content', dangerous: true)]
+    public function revertEntry(int $id, int $revisionNum): array
+    {
+        return Activity::run('craft_revert_entry', fn () => $this->writer->revert($id, $revisionNum));
     }
 
     #[McpTool(name: 'craft_delete_entry', description: 'Move an entry to the trash. It can be restored from the control panel.', annotations: new ToolAnnotations(destructiveHint: true))]

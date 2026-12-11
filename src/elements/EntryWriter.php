@@ -128,6 +128,52 @@ final class EntryWriter
     }
 
     /**
+     * Restores an entry's content from one of its revisions, as the control panel's "Revert content from this
+     * revision" does. Craft saves the result as a new revision, so the revert can itself be reverted.
+     *
+     * @return array<string, mixed>
+     */
+    public function revert(int $id, int $revisionNum): array
+    {
+        $entry = $this->find($id, null);
+        $canonical = $entry->getCanonical(true);
+        if (!$canonical instanceof Entry) {
+            throw new ToolCallException('That entry has no canonical entry to revert.');
+        }
+        $section = $canonical->getSection();
+        if ($section === null) {
+            throw new ToolCallException('That entry has no section.');
+        }
+        $this->assertCan($section, true);
+
+        $revision = Entry::find()
+            ->revisionOf($canonical->id)
+            ->siteId($canonical->siteId)
+            ->status(null)
+            ->andWhere(['revisions.num' => $revisionNum])
+            ->one();
+        if (!$revision instanceof Entry) {
+            throw new ToolCallException("Entry {$canonical->id} has no revision {$revisionNum}. Use craft_list_revisions to see its revision numbers.");
+        }
+
+        $userId = CallContext::userId();
+        if ($userId === null) {
+            throw new ToolCallException('Reverting needs a Craft user to record as the author of the new revision.');
+        }
+
+        $reverted = \Craft::$app->getRevisions()->revertToRevision($revision, $userId);
+        if (!$reverted instanceof Entry) {
+            throw new ToolCallException('Craft did not return the reverted entry.');
+        }
+
+        return [
+            'success' => true,
+            'revertedTo' => $revisionNum,
+            'entry' => $this->reader->summarize($reverted, false),
+        ];
+    }
+
+    /**
      * @return array<string, mixed>
      */
     public function delete(int $id, ?string $site): array

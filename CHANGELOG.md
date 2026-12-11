@@ -1,5 +1,11 @@
 # Release Notes for Found MCP Tools
 
+## 2.2.0 - 2026-12-11
+
+### Added
+- `craft_revert_entry` restores an entry's content from one of its revisions, like the control panel's revert. It changes the live entry right away, and Craft saves the result as a new revision.
+- `craft_list_revisions` now returns each revision's `revisionNum`, which `craft_revert_entry` takes.
+
 ## 2.1.1 - 2026-12-11
 
 ### Fixed

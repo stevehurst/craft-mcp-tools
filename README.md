@@ -81,7 +81,7 @@ return [
 
 Call `craft_list_mcp_tools` for the full catalog with access levels. Highlights:
 
-- **Entries:** `craft_list_entries`, `craft_count_entries`, `craft_get_entry`, `craft_describe_entry_schema`, `craft_create_entry`, `craft_update_entry`, `craft_publish_entry`, `craft_delete_entry`, `craft_duplicate_entry`, `craft_copy_entry_to_site`, `craft_create_nested_entry`, `craft_move_nested_entry`, `craft_list_drafts`, `craft_list_revisions`
+- **Entries:** `craft_list_entries`, `craft_count_entries`, `craft_get_entry`, `craft_describe_entry_schema`, `craft_create_entry`, `craft_update_entry`, `craft_publish_entry`, `craft_revert_entry`, `craft_delete_entry`, `craft_duplicate_entry`, `craft_copy_entry_to_site`, `craft_create_nested_entry`, `craft_move_nested_entry`, `craft_list_drafts`, `craft_list_revisions`
 - **Assets and taxonomy:** `craft_list_volumes`, `craft_list_assets`, `craft_upload_asset`, `craft_update_asset`, `craft_delete_asset`, `craft_list_categories`, `craft_create_category`, `craft_list_tags`, `craft_create_tag`, `craft_update_global_set`
 - **Schema and sites:** `craft_list_sections`, `craft_list_fields`, `craft_list_plugins`, `craft_list_sites`, `craft_get_site`
 - **System (admin):** `craft_get_system_info`, `craft_get_config`, `craft_read_logs`, `craft_get_last_error`, `craft_clear_caches`, `craft_get_queue_jobs`, `craft_get_deprecations`, database, backup, GraphQL, and debug tools
