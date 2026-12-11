@@ -81,10 +81,11 @@ final class EntryWriter
         $this->assertFresh($entry, $input['expectedDateUpdated'] ?? null);
 
         $target = $this->editable($entry);
-        if (\array_key_exists('title', $input)) {
+        // Tools pass every parameter, so a null title or slug means "leave it", not "clear it"
+        if (isset($input['title'])) {
             $target->title = (string) $input['title'];
         }
-        if (\array_key_exists('slug', $input)) {
+        if (isset($input['slug']) && $input['slug'] !== '') {
             $target->slug = (string) $input['slug'];
         }
         if (\is_array($input['fields'] ?? null)) {

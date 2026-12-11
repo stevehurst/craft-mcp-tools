@@ -1,5 +1,10 @@
 # Release Notes for Found MCP Tools
 
+## 2.1.1 - 2026-12-11
+
+### Fixed
+- `craft_update_entry` no longer blanks an entry's title and slug when they aren't passed. The draft it opened got an empty title and a temporary `__temp_…` slug, which publishing would have applied to the live entry.
+
 ## 2.1.0 - 2026-12-09
 
 ### Changed
